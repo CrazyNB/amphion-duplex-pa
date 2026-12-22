@@ -1,0 +1,57 @@
+{
+  "description": "Example multi-slot bilingual task table for testing PA-9B v4.2 real-time voice interrupts.",
+  "tasks": [
+    {
+      "task_id": "F1",
+      "tool_name": "search_flights",
+      "tier": "T0",
+      "epoch": 1,
+      "stage": "INFLIGHT",
+      "args": {
+        "origin": "上海",
+        "destination": "东京",
+        "date": "明天"
+      },
+      "args_complete": true
+    },
+    {
+      "task_id": "M_ALICE",
+      "tool_name": "send_email",
+      "tier": "T2",
+      "epoch": 1,
+      "stage": "DRAFT",
+      "args": {
+        "to": "Alice",
+        "subject": "项目周报",
+        "body": "请查收附件"
+      },
+      "args_complete": true
+    },
+    {
+      "task_id": "M_BOB",
+      "tool_name": "send_email",
+      "tier": "T2",
+      "epoch": 1,
+      "stage": "DRAFT",
+      "args": {
+        "to": "Bob",
+        "subject": "预算明细",
+        "body": "请确认数字"
+      },
+      "args_complete": true
+    },
+    {
+      "task_id": "A1",
+      "tool_name": "set_ac",
+      "tier": "T1",
+      "epoch": 1,
+      "stage": "INFLIGHT",
+      "args": {
+        "room": "master_bedroom",
+        "temp_c": 22
+      },
+      "args_complete": true
+    }
+  ],
+  "trusted_credential": null
+}

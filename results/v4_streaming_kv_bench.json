@@ -1,0 +1,48 @@
+{
+  "schema": "streaming_kv_bench_v4",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "backbone_layers": {
+    "total": 32,
+    "full_attention": 8,
+    "gated_deltanet": 24
+  },
+  "channel2_audio_window_kv": {
+    "frames_tested": 120,
+    "kv_cache_kib": 48.0,
+    "bf16_max_abs_diff_vs_full": 0.00391,
+    "legacy_46f_recompute_p50_ms": 5.67,
+    "v4_cached_step_p50_ms": 5.647,
+    "v4_cached_step_p95_ms": 5.914,
+    "speedup_x": 1.0
+  },
+  "task_prefix_kv_prefill": {
+    "num_tasks": 4,
+    "prefix_tokens": 93,
+    "chunked_prefill_p50_ms": 85.87,
+    "serial_1tok_p50_ms": 5655.03,
+    "speedup_x": 65.85
+  },
+  "row1_arg_header_prefill": {
+    "header_tokens": 23,
+    "chunked_prefill_p50_ms": 85.13,
+    "serial_1tok_p50_ms": 1277.54,
+    "speedup_x": 15.01
+  },
+  "sink_window_eviction": {
+    "input_len": 2560,
+    "n_sink_pinned": 93,
+    "max_window": 2048,
+    "evicted_frames": 419,
+    "output_len": 2141,
+    "compact_all_8_layers_ms": 1.382,
+    "sink_bit_exact_preserved": true
+  },
+  "cow_hybrid_fork_at_2k": {
+    "shared_8_full_attn_kv_mib": 66.91,
+    "copied_24_deltanet_mib": 24.75,
+    "copy_bytes_saved_pct": 73.0,
+    "full_copy_p50_ms": 2.681,
+    "cow_fork_p50_ms": 1.629,
+    "fork_speedup_x": 1.65
+  }
+}

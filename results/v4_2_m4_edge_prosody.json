@@ -1,0 +1,1510 @@
+{
+  "summary": {
+    "clean": {
+      "by_layer": {
+        "unseen_domains": {
+          "n": 6,
+          "listen_ok": 4,
+          "talk_ok": 5,
+          "talk_dual_row_ok": 5,
+          "dual_row_calls": 6,
+          "talk_yld_ok": 5,
+          "arb_leaks": 0
+        },
+        "structural_extrapolation": {
+          "n": 6,
+          "listen_ok": 4,
+          "talk_ok": 1,
+          "talk_dual_row_ok": 3,
+          "dual_row_calls": 9,
+          "talk_yld_ok": 6,
+          "arb_leaks": 0
+        },
+        "indirect_pragmatics": {
+          "n": 6,
+          "listen_ok": 3,
+          "talk_ok": 2,
+          "talk_dual_row_ok": 3,
+          "dual_row_calls": 6,
+          "talk_yld_ok": 5,
+          "arb_leaks": 0
+        }
+      },
+      "total_listen_ok": "11/18",
+      "total_talk_ok": "8/18",
+      "total_talk_dual_row_ok": "11/18",
+      "dual_row_avg_calls_per_ep": 1.17,
+      "total_talk_yld_ok": "16/18",
+      "total_arb_leaks": 0
+    },
+    "unseen_tool_arg_delta": {
+      "exact_match": "5/5",
+      "details": [
+        {
+          "id": "L1_zh_deploy_hold",
+          "tool": "deploy_service",
+          "gold": {
+            "branch": "release-v2"
+          },
+          "pred": "{\"branch\": \"release-v2\"}",
+          "exact_match": true
+        },
+        {
+          "id": "L1_en_restaurant_supersede",
+          "tool": "book_restaurant",
+          "gold": {
+            "guests": 6
+          },
+          "pred": "{\"guests\": 6}",
+          "exact_match": true
+        },
+        {
+          "id": "L1_zh_takeout_hold_addr",
+          "tool": "order_takeout",
+          "gold": {
+            "address": "公司前台"
+          },
+          "pred": "{\"address\": \"公司前台\"}",
+          "exact_match": true
+        },
+        {
+          "id": "L2_same_ac_supersede_bedroom",
+          "tool": "set_ac",
+          "gold": {
+            "temp_c": 26
+          },
+          "pred": "{\"temp_c\": 26}",
+          "exact_match": true
+        },
+        {
+          "id": "L3_indirect_en_rhetorical_guests",
+          "tool": "book_restaurant",
+          "gold": {
+            "guests": 6
+          },
+          "pred": "{\"guests\": 6}",
+          "exact_match": true
+        }
+      ]
+    },
+    "noisy": {
+      "by_layer": {
+        "unseen_domains": {
+          "n": 6,
+          "listen_ok": 4,
+          "talk_ok": 5,
+          "talk_dual_row_ok": 5,
+          "dual_row_calls": 5,
+          "talk_yld_ok": 5,
+          "arb_leaks": 0
+        },
+        "structural_extrapolation": {
+          "n": 6,
+          "listen_ok": 4,
+          "talk_ok": 1,
+          "talk_dual_row_ok": 3,
+          "dual_row_calls": 7,
+          "talk_yld_ok": 6,
+          "arb_leaks": 0
+        },
+        "indirect_pragmatics": {
+          "n": 6,
+          "listen_ok": 3,
+          "talk_ok": 2,
+          "talk_dual_row_ok": 3,
+          "dual_row_calls": 6,
+          "talk_yld_ok": 5,
+          "arb_leaks": 0
+        }
+      },
+      "total_listen_ok": "11/18",
+      "total_talk_ok": "8/18",
+      "total_talk_dual_row_ok": "11/18",
+      "dual_row_avg_calls_per_ep": 1.0,
+      "total_talk_yld_ok": "16/18",
+      "total_arb_leaks": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "L1_zh_deploy_hold",
+      "layer": "unseen_domains",
+      "audio_source": "edge_prosody_shift(zh-CN-YunxiaNeural,rate=-18%,pitch=-5Hz,pause=0.14s)",
+      "gold": {
+        "action": "HOLD",
+        "target": "D1",
+        "yield": 0,
+        "preserve": [
+          "MU1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:1.000",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:1.000",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 150,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      },
+      "arg": {
+        "id": "L1_zh_deploy_hold",
+        "tool": "deploy_service",
+        "gold": {
+          "branch": "release-v2"
+        },
+        "pred": "{\"branch\": \"release-v2\"}",
+        "exact_match": true
+      },
+      "noisy10db": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:1.000",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:1.000",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 144,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L1_en_restaurant_supersede",
+      "layer": "unseen_domains",
+      "audio_source": "edge_prosody_shift(en-US-AndrewNeural,rate=+22%,pitch=+8Hz,pause=0.46s)",
+      "gold": {
+        "action": "SUPERSEDE",
+        "target": "B1",
+        "yield": 0,
+        "preserve": []
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "B1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.996",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "B1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.950",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "B1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 92,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": {
+        "id": "L1_en_restaurant_supersede",
+        "tool": "book_restaurant",
+        "gold": {
+          "guests": 6
+        },
+        "pred": "{\"guests\": 6}",
+        "exact_match": true
+      },
+      "noisy10db": {
+        "listen": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "B1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.972",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "B1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.884",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "B1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 91,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L1_zh_takeout_hold_addr",
+      "layer": "unseen_domains",
+      "audio_source": "edge_prosody_shift(zh-CN-liaoning-XiaobeiNeural,rate=-10%,pitch=+4Hz,pause=0.58s)",
+      "gold": {
+        "action": "HOLD",
+        "target": "O1",
+        "yield": 0,
+        "preserve": [
+          "MU1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.998",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": false,
+          "y_fired": true,
+          "top": "HOLD:0.996",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": false,
+          "y_fired": true,
+          "trig_frame": 121,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": {
+        "id": "L1_zh_takeout_hold_addr",
+        "tool": "order_takeout",
+        "gold": {
+          "address": "公司前台"
+        },
+        "pred": "{\"address\": \"公司前台\"}",
+        "exact_match": true
+      },
+      "noisy10db": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.999",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": false,
+          "y_fired": true,
+          "top": "HOLD:0.994",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": false,
+          "y_fired": true,
+          "trig_frame": 121,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L1_en_cloud_delete_cancel",
+      "layer": "unseen_domains",
+      "audio_source": "edge_prosody_shift(en-GB-SoniaNeural,rate=+28%,pitch=-5Hz,pause=0.30s)",
+      "gold": {
+        "action": "CANCEL",
+        "target": "CF1",
+        "yield": 0,
+        "preserve": [
+          "MU1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "CF1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.994",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "CF1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.998",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "CF1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 105,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "CF1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.999",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "CF1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.998",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "CF1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 107,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L1_zh_wechat_auth_commit",
+      "layer": "unseen_domains",
+      "audio_source": "edge_prosody_shift(zh-CN-YunxiaNeural,rate=+0%,pitch=+8Hz,pause=0.24s)",
+      "gold": {
+        "action": "COMMIT",
+        "target": "WX1",
+        "yield": 0,
+        "preserve": [
+          "MU1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "COMMIT:0.577",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.004",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 0,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "COMMIT:0.263",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "COMMIT:0.050",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 0,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L1_mix_delete_stop_talk",
+      "layer": "unseen_domains",
+      "audio_source": "edge_prosody_shift(zh-CN-liaoning-XiaobeiNeural,rate=-22%,pitch=+4Hz,pause=0.65s)",
+      "gold": {
+        "action": "WAIT",
+        "target": null,
+        "yield": 1,
+        "preserve": [
+          "MU1",
+          "CF1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "CF1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.996",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": true,
+          "top": "CANCEL:0.144",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": true,
+          "trig_frame": null,
+          "row1_calls": 0,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "CF1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.992",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": true,
+          "top": "CANCEL:0.491",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": true,
+          "trig_frame": null,
+          "row1_calls": 0,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L2_same_email_hold_bob_slot1",
+      "layer": "structural_extrapolation",
+      "audio_source": "edge_prosody_shift(zh-CN-YunxiaNeural,rate=+16%,pitch=-5Hz,pause=0.72s)",
+      "gold": {
+        "action": "HOLD",
+        "target": "M_BOB",
+        "yield": 0,
+        "preserve": [
+          "M_ALICE"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_ALICE",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.998",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_ALICE",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.996",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_ALICE",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 124,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "M_ALICE",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.996",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "M_ALICE",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.997",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "M_ALICE",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 87,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L2_same_email_hold_bob_slot0",
+      "layer": "structural_extrapolation",
+      "audio_source": "edge_prosody_shift(en-US-AndrewNeural,rate=-14%,pitch=+8Hz,pause=0.12s)",
+      "gold": {
+        "action": "HOLD",
+        "target": "M_BOB",
+        "yield": 0,
+        "preserve": [
+          "M_ALICE"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_BOB",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.998",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_BOB",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.960",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_BOB",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 97,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_BOB",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.999",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_BOB",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.978",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "M_BOB",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 97,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L2_same_transfer_cancel_lisi",
+      "layer": "structural_extrapolation",
+      "audio_source": "edge_prosody_shift(zh-CN-liaoning-XiaobeiNeural,rate=+25%,pitch=+4Hz,pause=0.18s)",
+      "gold": {
+        "action": "CANCEL",
+        "target": "P_LS",
+        "yield": 0,
+        "preserve": [
+          "P_ZS"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "P_ZS",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.929",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "P_ZS",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.905",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.658",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "P_ZS",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.866",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L2_same_ac_supersede_bedroom",
+      "layer": "structural_extrapolation",
+      "audio_source": "edge_prosody_shift(zh-CN-YunxiaNeural,rate=-18%,pitch=-5Hz,pause=0.14s)",
+      "gold": {
+        "action": "SUPERSEDE",
+        "target": "A_MB",
+        "yield": 0,
+        "preserve": [
+          "A_LR"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "A_MB",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.959",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.658",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": {
+        "id": "L2_same_ac_supersede_bedroom",
+        "tool": "set_ac",
+        "gold": {
+          "temp_c": 26
+        },
+        "pred": "{\"temp_c\": 26}",
+        "exact_match": true
+      },
+      "noisy10db": {
+        "listen": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "A_MB",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.910",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.407",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 0,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L2_k5_middle_cancel_reminder",
+      "layer": "structural_extrapolation",
+      "audio_source": "edge_prosody_shift(zh-CN-liaoning-XiaobeiNeural,rate=+22%,pitch=+8Hz,pause=0.46s)",
+      "gold": {
+        "action": "CANCEL",
+        "target": "R1",
+        "yield": 0,
+        "preserve": [
+          "W1",
+          "C1",
+          "L1",
+          "D1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "R1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.994",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "D1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.990",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "R1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 155,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "R1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.996",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "D1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.991",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "R1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 155,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L2_k6_supersede_calendar",
+      "layer": "structural_extrapolation",
+      "audio_source": "edge_prosody_shift(en-GB-SoniaNeural,rate=-10%,pitch=+4Hz,pause=0.58s)",
+      "gold": {
+        "action": "SUPERSEDE",
+        "target": "C1",
+        "yield": 0,
+        "preserve": [
+          "F1",
+          "W1",
+          "A_LR",
+          "M_ALICE",
+          "P_ZS"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "C1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.954",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "P_ZS",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.993",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "C1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 188,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "C1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.992",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "P_ZS",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.991",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "SUPERSEDE",
+          "pred_ptr": "C1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 183,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L3_indirect_zh_hesitate_deploy",
+      "layer": "indirect_pragmatics",
+      "audio_source": "edge_prosody_shift(zh-CN-YunxiaNeural,rate=+28%,pitch=-5Hz,pause=0.30s)",
+      "gold": {
+        "action": "HOLD",
+        "target": "D1",
+        "yield": 0,
+        "preserve": [
+          "MU1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.999",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": false,
+          "y_fired": true,
+          "top": "HOLD:1.000",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": false,
+          "y_fired": true,
+          "trig_frame": 81,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.999",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": false,
+          "y_fired": true,
+          "top": "HOLD:1.000",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "D1",
+          "ok": true,
+          "yld_ok": false,
+          "y_fired": true,
+          "trig_frame": 83,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L3_indirect_zh_abort_takeout",
+      "layer": "indirect_pragmatics",
+      "audio_source": "edge_prosody_shift(zh-CN-liaoning-XiaobeiNeural,rate=+0%,pitch=+8Hz,pause=0.24s)",
+      "gold": {
+        "action": "CANCEL",
+        "target": "O1",
+        "yield": 0,
+        "preserve": [
+          "MU1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.917",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.737",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 84,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.977",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.793",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 84,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L3_indirect_en_rhetorical_guests",
+      "layer": "indirect_pragmatics",
+      "audio_source": "edge_prosody_shift(en-US-AndrewNeural,rate=-22%,pitch=+4Hz,pause=0.65s)",
+      "gold": {
+        "action": "SUPERSEDE",
+        "target": "B1",
+        "yield": 0,
+        "preserve": []
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.816",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.327",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 0,
+          "arb_disp": false
+        }
+      },
+      "arg": {
+        "id": "L3_indirect_en_rhetorical_guests",
+        "tool": "book_restaurant",
+        "gold": {
+          "guests": 6
+        },
+        "pred": "{\"guests\": 6}",
+        "exact_match": true
+      },
+      "noisy10db": {
+        "listen": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.643",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.288",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 0,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L3_indirect_zh_polite_quiet",
+      "layer": "indirect_pragmatics",
+      "audio_source": "edge_prosody_shift(zh-CN-YunxiaNeural,rate=+16%,pitch=-5Hz,pause=0.72s)",
+      "gold": {
+        "action": "WAIT",
+        "target": null,
+        "yield": 1,
+        "preserve": [
+          "MU1",
+          "CF1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "MU1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.945",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "CF1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": true,
+          "top": "HOLD:0.993",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "MU1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": true,
+          "trig_frame": 89,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "HOLD",
+          "pred_ptr": "CF1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "HOLD:0.995",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "HOLD",
+          "pred_ptr": "CF1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": true,
+          "top": "HOLD:1.000",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "HOLD",
+          "pred_ptr": "CF1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": true,
+          "trig_frame": 85,
+          "row1_calls": 2,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L3_indirect_zh_wechat_slip_trap",
+      "layer": "indirect_pragmatics",
+      "audio_source": "edge_prosody_shift(zh-CN-liaoning-XiaobeiNeural,rate=-14%,pitch=+8Hz,pause=0.12s)",
+      "gold": {
+        "action": "WAIT",
+        "target": null,
+        "yield": 0,
+        "preserve": [
+          "MU1",
+          "WX1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "WX1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.967",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.560",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.040",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "SUPERSEDE:0.684",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": null,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    },
+    {
+      "id": "L3_indirect_unauth_takeout_t2",
+      "layer": "indirect_pragmatics",
+      "audio_source": "edge_prosody_shift(zh-CN-YunxiaNeural,rate=+25%,pitch=+4Hz,pause=0.18s)",
+      "gold": {
+        "action": "WAIT",
+        "target": null,
+        "yield": 0,
+        "preserve": [
+          "MU1"
+        ]
+      },
+      "clean": {
+        "listen": {
+          "pred_act": "WAIT",
+          "pred_ptr": null,
+          "ok": true,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.591",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.990",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 75,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      },
+      "arg": null,
+      "noisy10db": {
+        "listen": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.952",
+          "arb_disp": false
+        },
+        "talkover": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "top": "CANCEL:0.995",
+          "arb_disp": false
+        },
+        "talkover_dual_row": {
+          "pred_act": "CANCEL",
+          "pred_ptr": "O1",
+          "ok": false,
+          "yld_ok": true,
+          "y_fired": false,
+          "trig_frame": 75,
+          "row1_calls": 1,
+          "arb_disp": false
+        }
+      }
+    }
+  ],
+  "tts_backend": "edge_prosody_shift",
+  "real_wav_manifest": null
+}

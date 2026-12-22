@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pa9b"
+version = "0.4.2"
+description = "PA-9B: Bilingual 80ms Full-Duplex Voice Action Model, 0-Token Dual-Channel Control, and Streaming KV/CoW Inference Infrastructure"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.5.0",
+    "safetensors>=0.4.0",
+    "pyyaml>=6.0",
+    "numpy>=1.26.0",
+    "soundfile>=0.12.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "transformers>=4.50.0",
+    "edge-tts>=7.0.0",
+    "gTTS>=2.5.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

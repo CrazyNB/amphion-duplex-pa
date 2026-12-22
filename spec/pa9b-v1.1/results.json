@@ -1,0 +1,43 @@
+{
+  "torch": "2.10.0",
+  "transformers": "5.14.1",
+  "seed": 919,
+  "weights": "random_4_layers_width_64_qwen3_5_text_CPU_FP32",
+  "shallow": {
+    "parent_slots_before": 12,
+    "parent_slots_after_worker": 18,
+    "conv_parent_changed": true,
+    "rec_parent_changed": true,
+    "worker_max_abs_error": 0.0,
+    "main_max_abs_error": 0.1053759753704071
+  },
+  "layers_only": {
+    "parent_slots_before": 12,
+    "parent_slots_after_worker": 12,
+    "conv_parent_changed": true,
+    "rec_parent_changed": true,
+    "worker_max_abs_error": 0.0,
+    "main_max_abs_error": 0.07826942205429077
+  },
+  "private_linear": {
+    "parent_slots_before": 12,
+    "parent_slots_after_worker": 12,
+    "conv_parent_changed": false,
+    "rec_parent_changed": false,
+    "worker_max_abs_error": 0.0,
+    "main_max_abs_error": 0.0
+  },
+  "independent": {
+    "parent_slots_before": 12,
+    "parent_slots_after_worker": 12,
+    "conv_parent_changed": false,
+    "rec_parent_changed": false,
+    "worker_max_abs_error": 0.0,
+    "main_max_abs_error": 0.0
+  },
+  "parallel_main_vs_stream": 1.4901161193847656e-07,
+  "parallel_worker_vs_stream": 1.4901161193847656e-07,
+  "worker_prefix_grad": 0.9772663712501526,
+  "main_input_grad": 0.0,
+  "shared_rank_update_grad": 0.1013282909989357
+}

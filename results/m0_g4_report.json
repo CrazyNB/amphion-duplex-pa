@@ -1,0 +1,102 @@
+{
+  "probe1": {
+    "schema": "m0_probe_1_v1",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpu_total_gib": 94.97,
+    "torch": "2.10.0+cu128",
+    "cuda": "12.8",
+    "checkpoint": "/content/weights/AmphionLive-1.0-9B-unmerged",
+    "fused_norm_env": "1",
+    "load_seconds": 15.51,
+    "vram_after_model_load": {
+      "allocated_gib": 19.437,
+      "reserved_gib": 20.041,
+      "max_allocated_gib": 19.64
+    },
+    "vram_after_batched_thinker": {
+      "allocated_gib": 20.129,
+      "reserved_gib": 20.154,
+      "max_allocated_gib": 20.129
+    },
+    "vram_after_cuda_graphs": {
+      "allocated_gib": 20.476,
+      "reserved_gib": 20.908,
+      "max_allocated_gib": 20.559
+    },
+    "state_isolation": {
+      "prefix_slots": 98,
+      "test_frames": 32,
+      "worker_steps_executed": 96,
+      "snapshot_mib": 52.26,
+      "snapshot_plus_restore_ms": 0.77,
+      "main_token_match_rate": 1.0,
+      "main_max_hidden_abs_diff": 0.5,
+      "main_max_margin_abs_diff": 0.3125,
+      "main_max_yprob_abs_diff": 0.00040994957089424133
+    },
+    "blocking_benchmark": {
+      "b1_step_ms": {"p50": 15.651, "p95": 15.671},
+      "b2_step_ms": {"p50": 16.928, "p95": 16.945},
+      "arg_lengths": {
+        "8": {
+          "serial_block_ms": 113.61,
+          "serial_audio_backlog_frames": 1,
+          "serial_audio_backlog_ms": 80.0,
+          "async_fork_ms": 0.81,
+          "async_ticks_to_finish": 3,
+          "async_wall_span_ms": 240.0,
+          "async_main_read_p50_ms": 16.91,
+          "async_main_read_p95_ms": 16.96,
+          "async_tick_compute_p95_ms": 47.98,
+          "async_max_audio_backlog_frames": 0
+        },
+        "32": {
+          "serial_block_ms": 454.28,
+          "serial_audio_backlog_frames": 5,
+          "serial_audio_backlog_ms": 400.0,
+          "async_fork_ms": 0.84,
+          "async_ticks_to_finish": 11,
+          "async_wall_span_ms": 880.0,
+          "async_main_read_p50_ms": 16.91,
+          "async_main_read_p95_ms": 16.97,
+          "async_tick_compute_p95_ms": 48.0,
+          "async_max_audio_backlog_frames": 0
+        },
+        "128": {
+          "serial_block_ms": 1816.76,
+          "serial_audio_backlog_frames": 22,
+          "serial_audio_backlog_ms": 1760.0,
+          "async_fork_ms": 0.92,
+          "async_ticks_to_finish": 43,
+          "async_wall_span_ms": 3440.0,
+          "async_main_read_p50_ms": 16.9,
+          "async_main_read_p95_ms": 16.93,
+          "async_tick_compute_p95_ms": 47.94,
+          "async_max_audio_backlog_frames": 0
+        }
+      }
+    },
+    "train_sanity_256f": {
+      "seq_len": 256,
+      "fwd_bwd_ms": 96.5,
+      "loss": 43.328869,
+      "all_grads_finite": false,
+      "vram": {
+        "allocated_gib": 19.621,
+        "reserved_gib": 19.703,
+        "max_allocated_gib": 19.659
+      }
+    }
+  },
+  "probe2": {
+    "schema": "m0_probe_2_v2",
+    "num_clips": 12,
+    "nemo_streaming_cfg_160ms": "CacheAwareStreamingConfig(chunk_size=[9, 16], shift_size=[9, 16], cache_drop_size=0, last_channel_cache_size=56, valid_out_len=2, pre_encode_cache_size=[0, 9], drop_extra_pre_encoded=2, last_channel_num=0, last_time_num=0)",
+    "nemo_streaming_cfg_80ms": "CacheAwareStreamingConfig(chunk_size=[1, 8], shift_size=[1, 8], cache_drop_size=0, last_channel_cache_size=56, valid_out_len=1, pre_encode_cache_size=[0, 9], drop_extra_pre_encoded=2, last_channel_num=0, last_time_num=0)",
+    "parity_160ms_stream_vs_fwd_max_diff": 0.000132,
+    "causality_160ms": {"att_context_size": [56, 1], "cutoff_frames_checked": 20, "max_abs_diff_before_mutation": 0.0, "max_abs_diff_after_mutation": 0.22209, "strict_causal": true},
+    "causality_80ms": {"att_context_size": [56, 0], "cutoff_frames_checked": 20, "max_abs_diff_before_mutation": 0.0, "max_abs_diff_after_mutation": 0.24389, "strict_causal": true},
+    "encoder_timing": {"160ms_live_chunk_p50_ms": 12.31},
+    "feature_similarity": {"mean_cosine": 0.9918, "min_cosine": 0.9883}
+  }
+}

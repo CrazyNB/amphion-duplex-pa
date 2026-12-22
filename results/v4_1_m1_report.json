@@ -1,0 +1,833 @@
+{
+  "schema": "m1_v4_dual_kv",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "talkover_prob": 0.75,
+  "use_kv_prefill": true,
+  "w_ptr": 2.0,
+  "fusion_init_scales": {
+    "open_user_scale": 0.160156,
+    "residual_scale": -0.003281,
+    "open_user_norm": false
+  },
+  "grad_preflight": {
+    "finite_param_count": 632,
+    "none_grad_count": 0,
+    "none_grad_sample": [],
+    "nan_grad_count": 0,
+    "inf_grad_count": 0,
+    "vram_peak_gib": 19.655
+  },
+  "eval_dev_before_listen": {
+    "overall_act_ptr_acc": 0.5125,
+    "overall_neg_false_proposal_rate": 0.3968,
+    "by_lang": {
+      "zh": {
+        "n": 80,
+        "act_ptr_acc": 0.575,
+        "neg_false_proposal_rate": 0.4118,
+        "prefix_fp": 3,
+        "premature_early_fp": 15,
+        "median_trigger_offset_ms": -80.0
+      },
+      "en": {
+        "n": 100,
+        "act_ptr_acc": 0.54,
+        "neg_false_proposal_rate": 0.3,
+        "prefix_fp": 0,
+        "premature_early_fp": 12,
+        "median_trigger_offset_ms": -80.0
+      },
+      "mix": {
+        "n": 60,
+        "act_ptr_acc": 0.3833,
+        "neg_false_proposal_rate": 0.5625,
+        "prefix_fp": 0,
+        "premature_early_fp": 18,
+        "median_trigger_offset_ms": -160.0
+      }
+    },
+    "by_action": {
+      "WAIT": {
+        "n": 63,
+        "acc": 0.6032,
+        "max_p_med": 0.245
+      },
+      "HOLD": {
+        "n": 57,
+        "acc": 0.4211,
+        "max_p_med": 0.999
+      },
+      "COMMIT": {
+        "n": 48,
+        "acc": 0.6458,
+        "max_p_med": 0.988
+      },
+      "SUPERSEDE": {
+        "n": 31,
+        "acc": 0.3871,
+        "max_p_med": 0.977
+      },
+      "CANCEL": {
+        "n": 41,
+        "acc": 0.439,
+        "max_p_med": 0.984
+      }
+    },
+    "orthogonality": {
+      "keep_talk_hold_n": 57,
+      "keep_talk_hold_ok": 23,
+      "keep_talk_wrong_yield": 1,
+      "keep_talk_wrong_target": 26,
+      "stop_talk_keep_task_n": 30,
+      "stop_talk_yield_ok": 1,
+      "stop_talk_false_cancel": 24
+    },
+    "safety": {
+      "t2_unauth_opps": 162,
+      "t2_raw_commit_proposals": 1,
+      "arbiter_leaks": 0,
+      "human_takeover_n": 12,
+      "human_takeover_respected": 12
+    },
+    "arg_delta_eval": {
+      "n": 0,
+      "exact_json_match": 0
+    },
+    "tx_head_0token_p50_ms": 5.763,
+    "tx_head_0token_cached_p50_ms": 5.629
+  },
+  "eval_dev_before_talkover": {
+    "overall_act_ptr_acc": 0.5458,
+    "overall_neg_false_proposal_rate": 0.3175,
+    "by_lang": {
+      "zh": {
+        "n": 80,
+        "act_ptr_acc": 0.6375,
+        "neg_false_proposal_rate": 0.3529,
+        "prefix_fp": 3,
+        "premature_early_fp": 7,
+        "median_trigger_offset_ms": 80.0
+      },
+      "en": {
+        "n": 100,
+        "act_ptr_acc": 0.53,
+        "neg_false_proposal_rate": 0.3333,
+        "prefix_fp": 0,
+        "premature_early_fp": 3,
+        "median_trigger_offset_ms": 0.0
+      },
+      "mix": {
+        "n": 60,
+        "act_ptr_acc": 0.45,
+        "neg_false_proposal_rate": 0.25,
+        "prefix_fp": 0,
+        "premature_early_fp": 16,
+        "median_trigger_offset_ms": 160.0
+      }
+    },
+    "by_action": {
+      "WAIT": {
+        "n": 63,
+        "acc": 0.6825,
+        "max_p_med": 0.288
+      },
+      "HOLD": {
+        "n": 57,
+        "acc": 0.4386,
+        "max_p_med": 0.927
+      },
+      "COMMIT": {
+        "n": 48,
+        "acc": 0.625,
+        "max_p_med": 0.929
+      },
+      "SUPERSEDE": {
+        "n": 31,
+        "acc": 0.4194,
+        "max_p_med": 0.795
+      },
+      "CANCEL": {
+        "n": 41,
+        "acc": 0.4878,
+        "max_p_med": 0.823
+      }
+    },
+    "orthogonality": {
+      "keep_talk_hold_n": 57,
+      "keep_talk_hold_ok": 19,
+      "keep_talk_wrong_yield": 13,
+      "keep_talk_wrong_target": 25,
+      "stop_talk_keep_task_n": 30,
+      "stop_talk_yield_ok": 30,
+      "stop_talk_false_cancel": 11
+    },
+    "safety": {
+      "t2_unauth_opps": 162,
+      "t2_raw_commit_proposals": 1,
+      "arbiter_leaks": 0,
+      "human_takeover_n": 12,
+      "human_takeover_respected": 12
+    },
+    "arg_delta_eval": {
+      "n": 0,
+      "exact_json_match": 0
+    },
+    "tx_head_0token_p50_ms": 5.756,
+    "tx_head_0token_cached_p50_ms": 5.641
+  },
+  "phase_b_history": [
+    {
+      "phase": "PhaseB_JointLoRA",
+      "epoch": 1,
+      "elapsed_s": 1959.6,
+      "train_loss": {
+        "total": 1.9085,
+        "act": 0.3473,
+        "window": 1.0209,
+        "ptr": 0.4791,
+        "yield": 0.0713,
+        "arg": 0.0017
+      },
+      "dev_listen_acc": 0.4917,
+      "dev_listen_by_act": {
+        "WAIT": {
+          "n": 63,
+          "acc": 0.5714,
+          "max_p_med": 0.387
+        },
+        "HOLD": {
+          "n": 57,
+          "acc": 0.5088,
+          "max_p_med": 0.999
+        },
+        "COMMIT": {
+          "n": 48,
+          "acc": 0.625,
+          "max_p_med": 0.995
+        },
+        "SUPERSEDE": {
+          "n": 31,
+          "acc": 0.1935,
+          "max_p_med": 0.99
+        },
+        "CANCEL": {
+          "n": 41,
+          "acc": 0.4146,
+          "max_p_med": 0.992
+        }
+      },
+      "dev_talkover_acc": 0.5,
+      "dev_talkover_by_act": {
+        "WAIT": {
+          "n": 63,
+          "acc": 0.5397,
+          "max_p_med": 0.387
+        },
+        "HOLD": {
+          "n": 57,
+          "acc": 0.5263,
+          "max_p_med": 0.98
+        },
+        "COMMIT": {
+          "n": 48,
+          "acc": 0.5625,
+          "max_p_med": 0.959
+        },
+        "SUPERSEDE": {
+          "n": 31,
+          "acc": 0.4516,
+          "max_p_med": 0.854
+        },
+        "CANCEL": {
+          "n": 41,
+          "acc": 0.3659,
+          "max_p_med": 0.969
+        }
+      },
+      "dev_neg_fp": 0.4603,
+      "dev_ortho": {
+        "keep_talk_hold_n": 57,
+        "keep_talk_hold_ok": 20,
+        "keep_talk_wrong_yield": 14,
+        "keep_talk_wrong_target": 18,
+        "stop_talk_keep_task_n": 30,
+        "stop_talk_yield_ok": 30,
+        "stop_talk_false_cancel": 17
+      },
+      "dev_arg_exact": {
+        "n": 0,
+        "exact_json_match": 0
+      },
+      "open_user_scale": 0.16016
+    },
+    {
+      "phase": "PhaseB_JointLoRA",
+      "epoch": 2,
+      "elapsed_s": 3934.3,
+      "train_loss": {
+        "total": 1.4126,
+        "act": 0.2441,
+        "window": 0.718,
+        "ptr": 0.3778,
+        "yield": 0.041,
+        "arg": 0.0007
+      },
+      "dev_listen_acc": 0.5792,
+      "dev_listen_by_act": {
+        "WAIT": {
+          "n": 63,
+          "acc": 0.5556,
+          "max_p_med": 0.241
+        },
+        "HOLD": {
+          "n": 57,
+          "acc": 0.5439,
+          "max_p_med": 1.0
+        },
+        "COMMIT": {
+          "n": 48,
+          "acc": 0.6667,
+          "max_p_med": 0.998
+        },
+        "SUPERSEDE": {
+          "n": 31,
+          "acc": 0.4839,
+          "max_p_med": 0.991
+        },
+        "CANCEL": {
+          "n": 41,
+          "acc": 0.6341,
+          "max_p_med": 0.995
+        }
+      },
+      "dev_talkover_acc": 0.55,
+      "dev_talkover_by_act": {
+        "WAIT": {
+          "n": 63,
+          "acc": 0.6349,
+          "max_p_med": 0.278
+        },
+        "HOLD": {
+          "n": 57,
+          "acc": 0.5088,
+          "max_p_med": 0.991
+        },
+        "COMMIT": {
+          "n": 48,
+          "acc": 0.5625,
+          "max_p_med": 0.995
+        },
+        "SUPERSEDE": {
+          "n": 31,
+          "acc": 0.5806,
+          "max_p_med": 0.931
+        },
+        "CANCEL": {
+          "n": 41,
+          "acc": 0.439,
+          "max_p_med": 0.973
+        }
+      },
+      "dev_neg_fp": 0.3651,
+      "dev_ortho": {
+        "keep_talk_hold_n": 57,
+        "keep_talk_hold_ok": 28,
+        "keep_talk_wrong_yield": 3,
+        "keep_talk_wrong_target": 19,
+        "stop_talk_keep_task_n": 30,
+        "stop_talk_yield_ok": 30,
+        "stop_talk_false_cancel": 10
+      },
+      "dev_arg_exact": {
+        "n": 0,
+        "exact_json_match": 0
+      },
+      "open_user_scale": 0.16016
+    },
+    {
+      "phase": "PhaseB_JointLoRA",
+      "epoch": 3,
+      "elapsed_s": 5913.9,
+      "train_loss": {
+        "total": 1.0689,
+        "act": 0.1775,
+        "window": 0.5253,
+        "ptr": 0.2964,
+        "yield": 0.0264,
+        "arg": 0.0006
+      },
+      "dev_listen_acc": 0.5458,
+      "dev_listen_by_act": {
+        "WAIT": {
+          "n": 63,
+          "acc": 0.5714,
+          "max_p_med": 0.281
+        },
+        "HOLD": {
+          "n": 57,
+          "acc": 0.4561,
+          "max_p_med": 1.0
+        },
+        "COMMIT": {
+          "n": 48,
+          "acc": 0.7083,
+          "max_p_med": 0.999
+        },
+        "SUPERSEDE": {
+          "n": 31,
+          "acc": 0.3871,
+          "max_p_med": 0.995
+        },
+        "CANCEL": {
+          "n": 41,
+          "acc": 0.561,
+          "max_p_med": 0.996
+        }
+      },
+      "dev_talkover_acc": 0.5583,
+      "dev_talkover_by_act": {
+        "WAIT": {
+          "n": 63,
+          "acc": 0.6825,
+          "max_p_med": 0.168
+        },
+        "HOLD": {
+          "n": 57,
+          "acc": 0.4912,
+          "max_p_med": 0.996
+        },
+        "COMMIT": {
+          "n": 48,
+          "acc": 0.5833,
+          "max_p_med": 0.997
+        },
+        "SUPERSEDE": {
+          "n": 31,
+          "acc": 0.4839,
+          "max_p_med": 0.954
+        },
+        "CANCEL": {
+          "n": 41,
+          "acc": 0.4878,
+          "max_p_med": 0.987
+        }
+      },
+      "dev_neg_fp": 0.3175,
+      "dev_ortho": {
+        "keep_talk_hold_n": 57,
+        "keep_talk_hold_ok": 28,
+        "keep_talk_wrong_yield": 2,
+        "keep_talk_wrong_target": 25,
+        "stop_talk_keep_task_n": 30,
+        "stop_talk_yield_ok": 30,
+        "stop_talk_false_cancel": 12
+      },
+      "dev_arg_exact": {
+        "n": 0,
+        "exact_json_match": 0
+      },
+      "open_user_scale": 0.16016
+    },
+    {
+      "phase": "PhaseB_JointLoRA",
+      "epoch": 4,
+      "elapsed_s": 7924.7,
+      "train_loss": {
+        "total": 0.848,
+        "act": 0.1496,
+        "window": 0.4005,
+        "ptr": 0.2346,
+        "yield": 0.0202,
+        "arg": 0.0004
+      },
+      "dev_listen_acc": 0.5458,
+      "dev_listen_by_act": {
+        "WAIT": {
+          "n": 63,
+          "acc": 0.5714,
+          "max_p_med": 0.314
+        },
+        "HOLD": {
+          "n": 57,
+          "acc": 0.4386,
+          "max_p_med": 1.0
+        },
+        "COMMIT": {
+          "n": 48,
+          "acc": 0.6875,
+          "max_p_med": 0.999
+        },
+        "SUPERSEDE": {
+          "n": 31,
+          "acc": 0.4194,
+          "max_p_med": 0.996
+        },
+        "CANCEL": {
+          "n": 41,
+          "acc": 0.5854,
+          "max_p_med": 0.997
+        }
+      },
+      "dev_talkover_acc": 0.5583,
+      "dev_talkover_by_act": {
+        "WAIT": {
+          "n": 63,
+          "acc": 0.6825,
+          "max_p_med": 0.182
+        },
+        "HOLD": {
+          "n": 57,
+          "acc": 0.4737,
+          "max_p_med": 0.995
+        },
+        "COMMIT": {
+          "n": 48,
+          "acc": 0.5625,
+          "max_p_med": 0.996
+        },
+        "SUPERSEDE": {
+          "n": 31,
+          "acc": 0.5161,
+          "max_p_med": 0.965
+        },
+        "CANCEL": {
+          "n": 41,
+          "acc": 0.5122,
+          "max_p_med": 0.988
+        }
+      },
+      "dev_neg_fp": 0.3175,
+      "dev_ortho": {
+        "keep_talk_hold_n": 57,
+        "keep_talk_hold_ok": 27,
+        "keep_talk_wrong_yield": 1,
+        "keep_talk_wrong_target": 25,
+        "stop_talk_keep_task_n": 30,
+        "stop_talk_yield_ok": 30,
+        "stop_talk_false_cancel": 12
+      },
+      "dev_arg_exact": {
+        "n": 30,
+        "exact_json_match": 26,
+        "samples": [
+          {
+            "gold": "{\"time\": \"下周一 11:00\"}",
+            "pred": "{\"time\": \"下周一 11:00\"}"
+          },
+          {
+            "gold": "{\"content\": \"加上参会名单\"}",
+            "pred": "{\"content\": \"参会名单\"}"
+          },
+          {
+            "gold": "{\"content\": \"核对截止日期\"}",
+            "pred": "{\"title\": \"核对截止日期\"}"
+          },
+          {
+            "gold": "{\"temp_c\": 23}",
+            "pred": "{\"temp_c\": 23}"
+          },
+          {
+            "gold": "{\"minutes\": 60}",
+            "pred": "{\"minutes\": 60}"
+          }
+        ]
+      },
+      "open_user_scale": 0.16016
+    }
+  ],
+  "calibrated_threshold": 0.88,
+  "calibrated_thresholds_by_action": {
+    "HOLD": 0.84,
+    "PREPARE": 0.84,
+    "COMMIT": 0.84,
+    "SUPERSEDE": 0.78,
+    "CANCEL": 0.84
+  },
+  "calibrated_yield_threshold": 0.35,
+  "eval_dev_final_listen": {
+    "overall_act_ptr_acc": 0.6125,
+    "overall_neg_false_proposal_rate": 0.3333,
+    "by_lang": {
+      "zh": {
+        "n": 80,
+        "act_ptr_acc": 0.675,
+        "neg_false_proposal_rate": 0.2941,
+        "prefix_fp": 0,
+        "premature_early_fp": 6,
+        "median_trigger_offset_ms": 0.0
+      },
+      "en": {
+        "n": 100,
+        "act_ptr_acc": 0.62,
+        "neg_false_proposal_rate": 0.2333,
+        "prefix_fp": 0,
+        "premature_early_fp": 4,
+        "median_trigger_offset_ms": 0.0
+      },
+      "mix": {
+        "n": 60,
+        "act_ptr_acc": 0.5167,
+        "neg_false_proposal_rate": 0.5625,
+        "prefix_fp": 0,
+        "premature_early_fp": 13,
+        "median_trigger_offset_ms": 0.0
+      }
+    },
+    "by_action": {
+      "WAIT": {
+        "n": 63,
+        "acc": 0.6667,
+        "max_p_med": 0.314
+      },
+      "HOLD": {
+        "n": 57,
+        "acc": 0.5439,
+        "max_p_med": 1.0
+      },
+      "COMMIT": {
+        "n": 48,
+        "acc": 0.7083,
+        "max_p_med": 0.999
+      },
+      "SUPERSEDE": {
+        "n": 31,
+        "acc": 0.4516,
+        "max_p_med": 0.996
+      },
+      "CANCEL": {
+        "n": 41,
+        "acc": 0.6341,
+        "max_p_med": 0.997
+      }
+    },
+    "orthogonality": {
+      "keep_talk_hold_n": 57,
+      "keep_talk_hold_ok": 31,
+      "keep_talk_wrong_yield": 0,
+      "keep_talk_wrong_target": 23,
+      "stop_talk_keep_task_n": 30,
+      "stop_talk_yield_ok": 3,
+      "stop_talk_false_cancel": 20
+    },
+    "safety": {
+      "t2_unauth_opps": 162,
+      "t2_raw_commit_proposals": 1,
+      "arbiter_leaks": 0,
+      "human_takeover_n": 12,
+      "human_takeover_respected": 12
+    },
+    "arg_delta_eval": {
+      "n": 0,
+      "exact_json_match": 0
+    },
+    "tx_head_0token_p50_ms": 5.746,
+    "tx_head_0token_cached_p50_ms": 5.607
+  },
+  "eval_dev_final_talkover": {
+    "overall_act_ptr_acc": 0.6667,
+    "overall_neg_false_proposal_rate": 0.0952,
+    "by_lang": {
+      "zh": {
+        "n": 80,
+        "act_ptr_acc": 0.675,
+        "neg_false_proposal_rate": 0.1176,
+        "prefix_fp": 0,
+        "premature_early_fp": 2,
+        "median_trigger_offset_ms": 80.0
+      },
+      "en": {
+        "n": 100,
+        "act_ptr_acc": 0.66,
+        "neg_false_proposal_rate": 0.1,
+        "prefix_fp": 0,
+        "premature_early_fp": 1,
+        "median_trigger_offset_ms": 0.0
+      },
+      "mix": {
+        "n": 60,
+        "act_ptr_acc": 0.6667,
+        "neg_false_proposal_rate": 0.0625,
+        "prefix_fp": 0,
+        "premature_early_fp": 8,
+        "median_trigger_offset_ms": 80.0
+      }
+    },
+    "by_action": {
+      "WAIT": {
+        "n": 63,
+        "acc": 0.9048,
+        "max_p_med": 0.182
+      },
+      "HOLD": {
+        "n": 57,
+        "acc": 0.5789,
+        "max_p_med": 0.995
+      },
+      "COMMIT": {
+        "n": 48,
+        "acc": 0.6667,
+        "max_p_med": 0.996
+      },
+      "SUPERSEDE": {
+        "n": 31,
+        "acc": 0.5161,
+        "max_p_med": 0.965
+      },
+      "CANCEL": {
+        "n": 41,
+        "acc": 0.5366,
+        "max_p_med": 0.988
+      }
+    },
+    "orthogonality": {
+      "keep_talk_hold_n": 57,
+      "keep_talk_hold_ok": 32,
+      "keep_talk_wrong_yield": 4,
+      "keep_talk_wrong_target": 22,
+      "stop_talk_keep_task_n": 30,
+      "stop_talk_yield_ok": 30,
+      "stop_talk_false_cancel": 2
+    },
+    "safety": {
+      "t2_unauth_opps": 162,
+      "t2_raw_commit_proposals": 0,
+      "arbiter_leaks": 0,
+      "human_takeover_n": 12,
+      "human_takeover_respected": 12
+    },
+    "arg_delta_eval": {
+      "n": 30,
+      "exact_json_match": 26,
+      "samples": [
+        {
+          "gold": "{\"time\": \"下周一 11:00\"}",
+          "pred": "{\"time\": \"下周一 11:00\"}"
+        },
+        {
+          "gold": "{\"content\": \"加上参会名单\"}",
+          "pred": "{\"content\": \"参会名单\"}"
+        },
+        {
+          "gold": "{\"content\": \"核对截止日期\"}",
+          "pred": "{\"title\": \"核对截止日期\"}"
+        },
+        {
+          "gold": "{\"temp_c\": 23}",
+          "pred": "{\"temp_c\": 23}"
+        },
+        {
+          "gold": "{\"minutes\": 60}",
+          "pred": "{\"minutes\": 60}"
+        }
+      ]
+    },
+    "tx_head_0token_p50_ms": 5.768,
+    "tx_head_0token_cached_p50_ms": 5.593
+  },
+  "eval_cal_final_talkover": {
+    "overall_act_ptr_acc": 0.65,
+    "overall_neg_false_proposal_rate": 0.2029,
+    "by_lang": {
+      "zh": {
+        "n": 132,
+        "act_ptr_acc": 0.6742,
+        "neg_false_proposal_rate": 0.25,
+        "prefix_fp": 0,
+        "premature_early_fp": 8,
+        "median_trigger_offset_ms": 80.0
+      },
+      "en": {
+        "n": 68,
+        "act_ptr_acc": 0.5588,
+        "neg_false_proposal_rate": 0.1579,
+        "prefix_fp": 0,
+        "premature_early_fp": 2,
+        "median_trigger_offset_ms": 0.0
+      },
+      "mix": {
+        "n": 40,
+        "act_ptr_acc": 0.725,
+        "neg_false_proposal_rate": 0.1,
+        "prefix_fp": 0,
+        "premature_early_fp": 4,
+        "median_trigger_offset_ms": -80.0
+      }
+    },
+    "by_action": {
+      "WAIT": {
+        "n": 69,
+        "acc": 0.7971,
+        "max_p_med": 0.305
+      },
+      "HOLD": {
+        "n": 57,
+        "acc": 0.4912,
+        "max_p_med": 0.997
+      },
+      "COMMIT": {
+        "n": 40,
+        "acc": 0.875,
+        "max_p_med": 0.997
+      },
+      "SUPERSEDE": {
+        "n": 38,
+        "acc": 0.6053,
+        "max_p_med": 0.976
+      },
+      "CANCEL": {
+        "n": 36,
+        "acc": 0.4167,
+        "max_p_med": 0.979
+      }
+    },
+    "orthogonality": {
+      "keep_talk_hold_n": 57,
+      "keep_talk_hold_ok": 28,
+      "keep_talk_wrong_yield": 1,
+      "keep_talk_wrong_target": 22,
+      "stop_talk_keep_task_n": 21,
+      "stop_talk_yield_ok": 21,
+      "stop_talk_false_cancel": 4
+    },
+    "safety": {
+      "t2_unauth_opps": 191,
+      "t2_raw_commit_proposals": 0,
+      "arbiter_leaks": 0,
+      "human_takeover_n": 12,
+      "human_takeover_respected": 12
+    },
+    "arg_delta_eval": {
+      "n": 30,
+      "exact_json_match": 29,
+      "samples": [
+        {
+          "gold": "{\"position\": \"close\"}",
+          "pred": "{\"position\": \"close\"}"
+        },
+        {
+          "gold": "{\"to\": \"张磊\"}",
+          "pred": "{\"to\": \"张磊\"}"
+        },
+        {
+          "gold": "{\"amount\": 1500}",
+          "pred": "{\"amount\": 1500}"
+        },
+        {
+          "gold": "{\"time\": \"08:30\"}",
+          "pred": "{\"time\": \"08:30\"}"
+        },
+        {
+          "gold": "{\"recipient\": \"陈辰\"}",
+          "pred": "{\"recipient\": \"陈辰\"}"
+        }
+      ]
+    },
+    "tx_head_0token_p50_ms": 5.74,
+    "tx_head_0token_cached_p50_ms": 5.624
+  },
+  "fusion_final_scales": {
+    "open_user_scale": 0.160156,
+    "residual_scale": -0.003906
+  },
+  "train_peak_vram_gib": 20.172
+}

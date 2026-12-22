@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Weights, datasets, and large media artifacts
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.wav
+*.mp3
+*.flac
+*.tar.gz
+*.zip
+weights/
+data/
+release_bundle/
+
+# Upstream checkout, local runtime config & scratch
+upstream/
+release/
+archive/
+.colab_race/
+.pa9b_backend_url
+scripts/pa9b_bridge.mjs
+.DS_Store
+*.log
+*.out

@@ -1,0 +1,22 @@
+{
+  "run": "m1_pilot_v1_1",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "verified_wins": {
+    "same_bucket_b2_isolation": "0.0 / 0.0 / 0.0 (bit-exact)",
+    "grad_preflight": "536/536 finite, 0 none, 0 nan, 0 inf, 19.638 GiB peak",
+    "arg_delta_exact_json_dev": "30/30 (100.0%)",
+    "arg_delta_exact_json_cal": "30/30 (100.0%)",
+    "tx_head_0token_p50_ms": 0.314,
+    "t2_arbiter_leaks": "0/39 (0.0%)",
+    "wrong_target_f1": "0/20 (0.0%)",
+    "neg_false_proposal_rate_cal": 0.0,
+    "neg_false_proposal_rate_dev": 0.0345,
+    "stop_talk_yield_recall_dev": "13/13 (100.0%)",
+    "stop_talk_false_cancel_dev": "0/13 (0.0%)"
+  },
+  "diagnosed_bugs_for_v1_2": [
+    "1. audio_pipeline.py DECISIVE_KEYWORDS included '继续' and matched FIRST occurrence -> placed evidence_frame on '继续说' 1.2s BEFORE '邮件先别发' was spoken! Model actually triggered ~1.2s later when it heard '别发', after win_r had already ended.",
+    "2. L_act had 0 positive frames (100% WAIT labels) and post-window frames win_r+3..T-1 were forced back to WAIT on positive episodes -> crushed per-frame p(ACT) below 0.35 threshold even while ptr_loss hit 0.0275.",
+    "3. L_yield pos_weight=6.0 + yield_threshold=0.35 over-fired Yield on keep_talk (9/9) -> reduce pos_weight to 2.5 and align supervision to true action-specific keyword timestamps."
+  ]
+}

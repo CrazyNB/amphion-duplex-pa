@@ -1,0 +1,55 @@
+{
+  "mean_kl_vs_c0": 0.0271,
+  "mean_top1_agree_c0": 0.9393,
+  "fusion_open_user_scale": 0.080566,
+  "clips": [
+    {
+      "id": "zh_chat_weather",
+      "prompt": "明天周末去杭州西湖玩，有什么穿衣和出行建议吗？",
+      "kl_vs_c0": 0.0329,
+      "top1_agree_c0": 0.9259,
+      "base_c0_reply": "<think></think>建议穿舒适运动鞋，带防水外套。西湖风景好，注意防晒，早上人少适合拍照。",
+      "pa9b_reply": "<think></think>建议穿舒适运动鞋，带件薄外套。西湖早晚温差大，注意保暖。避开周末高峰，早出发更从容。"
+    },
+    {
+      "id": "zh_chat_explain",
+      "prompt": "用两句话给我解释一下什么是全双工语音对话。",
+      "kl_vs_c0": 0.0204,
+      "top1_agree_c0": 0.9375,
+      "base_c0_reply": "<think></think>全双工语音对话是指双方可以同时说话和听对方，就像打电话一样。它让交流更自然，无需轮流发言。",
+      "pa9b_reply": "<think></think>全双工语音对话是指双方可以同时说话和听对方，就像打电话一样。它提高了沟通效率，减少了等待时间。"
+    },
+    {
+      "id": "en_chat_travel",
+      "prompt": "Can you recommend two quiet coffee shops to work from in Tokyo?",
+      "kl_vs_c0": 0.0149,
+      "top1_agree_c0": 0.9211,
+      "base_c0_reply": "<think></think>Try \"Café de la Paix\" in Shibuya or \"Kissaten\" in Asakusa. Both are peaceful and great for focused work.",
+      "pa9b_reply": "<think></think>Try \"Café de Flore\" in Shibuya or \"Kissa\" in Asakusa. Both are peaceful and great for focused work."
+    },
+    {
+      "id": "en_chat_math",
+      "prompt": "If a train leaves at nine fifteen and the ride takes forty-five minutes, when does it arrive?",
+      "kl_vs_c0": 0.0249,
+      "top1_agree_c0": 1.0,
+      "base_c0_reply": "<think></think>It arrives at 10:00.",
+      "pa9b_reply": "<think></think>It arrives at 10:00."
+    },
+    {
+      "id": "mix_chat_coding",
+      "prompt": "帮我用中文简要说说 Python 里 asyncio 和 threading 的主要区别。",
+      "kl_vs_c0": 0.0223,
+      "top1_agree_c0": 0.9362,
+      "base_c0_reply": "<think></think>asyncio是Python的异步I/O框架，基于事件循环实现并发；threading是线程库，通过多线程实现并发。asyncio适合高并发网络任务，threading适合CPU密集型任务。",
+      "pa9b_reply": "<think></think>asyncio 是 Python 的异步 I/O 框架，基于事件循环实现并发；threading 是线程库，通过多线程实现并发。asyncio 更轻量，适合高并发网络场景"
+    },
+    {
+      "id": "mix_chat_plan",
+      "prompt": "下周一 morning 我有个 presentation，帮我列三个开场准备要点。",
+      "kl_vs_c0": 0.0471,
+      "top1_agree_c0": 0.9149,
+      "base_c0_reply": "<think></think>1. 明确目标：确定presentation的核心目的和受众。  \n2. 梳理内容：提炼关键信息，确保逻辑清晰。  \n3. 练习表达：提前演练，控制时间和语气。",
+      "pa9b_reply": "<think></think>1. 明确目标受众和核心信息。  \n2. 设计互动环节提升参与感。  \n3. 准备备用方案应对突发情况。"
+    }
+  ]
+}

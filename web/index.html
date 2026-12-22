@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PA-9B v4.2 全双工玻璃箱实时测试台（A100 直连）</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #171f30;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
+    button, input, select, textarea { font-family: inherit; font-size: 12px; color: var(--text); }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
+      font-size: 11px; font-family: var(--mono); background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.12); }
+    .pill.warn { color: #fcd34d; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+    .pill.err { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+    .conn-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .inp {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px;
+      color: var(--text); outline: none;
+    }
+    .inp:focus { border-color: var(--accent); }
+    .btn {
+      padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel-2);
+      cursor: pointer; font-weight: 600; transition: all 0.12s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.green { background: #059669; border-color: #10b981; color: #fff; }
+    .btn.red { background: #dc2626; border-color: #ef4444; color: #fff; }
+    .btn.amber { background: #b45309; border-color: #f59e0b; color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .grid {
+      display: grid; grid-template-columns: 330px minmax(480px, 1fr) 360px; gap: 12px;
+      padding: 12px 14px 24px; max-width: 1760px; margin: 0 auto;
+    }
+    @media (max-width: 1220px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 9px; padding-bottom: 7px; border-bottom: 1px solid rgba(37,48,71,0.7);
+    }
+    .card-hd h2 { margin: 0; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 7px; border: 1px solid var(--border); }
+    .tab { flex: 1; text-align: center; padding: 5px 8px; border-radius: 5px; cursor: pointer; font-weight: 600; color: var(--muted); border: none; background: transparent; }
+    .tab.active { background: var(--accent); color: #fff; }
+
+    .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .kv-box { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; }
+    .kv-box .k { font-size: 11px; color: var(--muted); }
+    .kv-box .v { font-size: 14px; font-weight: 700; font-family: var(--mono); margin-top: 2px; }
+
+    .bar-row { display: grid; grid-template-columns: 82px 1fr 54px; align-items: center; gap: 7px; margin: 4px 0; }
+    .bar-track { height: 11px; background: var(--bg); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); position: relative; }
+    .bar-fill { height: 100%; border-radius: 3px; transition: width 0.06s linear; }
+    .bar-th { position: absolute; top: 0; bottom: 0; width: 1.5px; background: rgba(255,255,255,0.65); }
+
+    .task-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 7px;
+      transition: border-color 0.2s;
+    }
+    .task-card.highlight { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(245,158,11,0.35); }
+    .badge {
+      display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; font-family: var(--mono);
+    }
+    .b-T0 { background: rgba(6,182,212,0.18); color: #67e8f9; }
+    .b-T1 { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .b-T2 { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .b-INFLIGHT { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    .b-DRAFT { background: rgba(139,155,180,0.2); color: #cbd5e1; }
+    .b-HELD { background: rgba(245,158,11,0.25); color: #fde68a; }
+    .b-CANCELED { background: rgba(239,68,68,0.25); color: #fca5a5; }
+    .b-COMMITTED { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+    .b-HUMAN_TAKEN_OVER { background: rgba(168,85,247,0.25); color: #d8b4fe; }
+
+    .log-list { max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .log-item {
+      background: var(--bg); border-left: 3px solid var(--accent); border-radius: 5px; padding: 6px 8px; font-size: 12px;
+    }
+    .log-item.veto { border-left-color: var(--amber); }
+    .log-item.upgrade { border-left-color: var(--purple); }
+    .log-item.accept { border-left-color: var(--green); }
+    .log-item.reject { border-left-color: var(--red); }
+
+    canvas { width: 100%; display: block; border-radius: 7px; background: #080c13; border: 1px solid var(--border); cursor: crosshair; }
+    pre.raw {
+      margin: 0; padding: 8px; background: #080c13; border: 1px solid var(--border); border-radius: 6px;
+      font-family: var(--mono); font-size: 11px; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all; color: #cbd5e1;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .lg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    .scrubber { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .scrubber input[type=range] { flex: 1; }
+
+    /* TOP HERO OUTPUT CONSOLE */
+    .hero-wrap {
+      display: grid; grid-template-columns: 1.35fr 1.1fr 1fr; gap: 12px;
+      padding: 12px 14px 0; max-width: 1760px; margin: 0 auto;
+    }
+    @media (max-width: 1120px) { .hero-wrap { grid-template-columns: 1fr; } }
+    .hero-card {
+      background: linear-gradient(180deg, #161f33 0%, #111725 100%);
+      border: 1px solid #2d3c5c; border-radius: 11px; padding: 12px 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    }
+    .hero-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 7px;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .hero-reply-text {
+      font-size: 15.5px; font-weight: 600; line-height: 1.5; color: #f8fafc;
+      min-height: 44px; word-break: break-word;
+    }
+    .hero-action-big {
+      font-size: 16px; font-weight: 800; font-family: var(--mono); letter-spacing: 0.2px;
+      margin-bottom: 5px;
+    }
+    .hero-json {
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45);
+      border-radius: 7px; padding: 6px 9px; font-family: var(--mono); font-size: 12.5px;
+      color: #6ee7b7; margin-top: 6px; word-break: break-all;
+    }
+    .hero-sub { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+
+    /* FULL-WIDTH MULTITRACK TIMELINE WINDOW */
+    .tl-wrap {
+      padding: 12px 14px 0; max-width: 1760px; margin: 0 auto;
+    }
+    .tl-card {
+      background: linear-gradient(180deg, #131b2c 0%, #0d1320 100%);
+      border: 1px solid #2b3a59; border-radius: 12px; padding: 11px 14px 10px;
+      box-shadow: 0 8px 26px rgba(0,0,0,0.34); position: relative;
+    }
+    .tl-tooltip {
+      position: fixed; z-index: 99; pointer-events: none; display: none;
+      max-width: 380px; background: rgba(11, 15, 23, 0.96);
+      border: 1px solid #3b82f6; border-radius: 8px; padding: 8px 10px;
+      font-size: 12px; line-height: 1.45; color: #f8fafc;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55); white-space: pre-wrap; word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <h1>PA-9B v4.2 全双工玻璃箱实时测试台</h1>
+      <span id="gpuPill" class="pill">未连接 A100</span>
+      <span id="fusionPill" class="pill">open_user: --</span>
+      <span id="kvPill" class="pill">Ch-2 KV: 48 KiB</span>
+      <span id="runIdPill" class="pill mono" title="所有帧/参数变化/决策/音频均实时落盘可查">📼 Run: 待机</span>
+    </div>
+    <div class="conn-bar">
+      <button id="btnExportRun" class="btn" style="padding:5px 9px; font-size:11.5px" title="下载当前/最近一次运行的完整落盘日志 JSON">📥 导出日志</button>
+      <input id="backendUrl" class="inp mono" style="width:260px" placeholder="https://xxxx.trycloudflare.com" />
+      <button id="btnConnect" class="btn primary">连接 A100</button>
+    </div>
+  </div>
+
+  <!-- FULL-WIDTH TIME-ALIGNED MULTITRACK TIMELINE (TOP: WAVEFORM · BOTTOM: DECISIONS & TRIGGERS) -->
+  <div class="tl-wrap">
+    <div class="tl-card">
+      <div class="card-hd" style="margin-bottom:6px; padding-bottom:6px; flex-wrap:wrap">
+        <div class="row" style="gap:8px">
+          <h2 style="font-size:14px">🎬 全双工时序轨道窗口（上：说话波形 · 下：发声回复 / 决策触发 / JSON 写参 / KV 灌注）</h2>
+          <span id="frameReadout" class="pill mono">Frame #0 · 0.00s</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <select id="runHistorySelect" class="inp mono" style="max-width:255px; padding:3px 6px; font-size:11px" title="选择 A100 落盘实测记录并加载到时序图">
+            <option value="">📜 落盘实测回放（连接后加载）</option>
+          </select>
+          <button id="btnLoadRun" class="btn" style="padding:3px 9px; font-size:11px; border-color:#14b8a6; color:#5eead4">▶ 加载实测</button>
+          <div class="legend" style="margin:0; gap:8px">
+            <span><i class="lg-dot" style="background:#14b8a6"></i>建单/联网</span>
+            <span><i class="lg-dot" style="background:#3b82f6"></i>HOLD</span>
+            <span><i class="lg-dot" style="background:#10b981"></i>COMMIT</span>
+            <span><i class="lg-dot" style="background:#a855f7"></i>SUPERSEDE</span>
+            <span><i class="lg-dot" style="background:#ef4444"></i>CANCEL</span>
+            <span><i class="lg-dot" style="background:#f59e0b"></i>Yield</span>
+            <span><i class="lg-dot" style="background:#06b6d4"></i>KV 灌注</span>
+          </div>
+          <button id="btnTlMode" class="btn" style="padding:3px 9px; font-size:11px">视图：全程对齐</button>
+        </div>
+      </div>
+      <canvas id="scopeCanvas" style="height:408px"></canvas>
+      <div id="scrubberBox" class="scrubber" style="display:none">
+        <audio id="tlRunAudio" controls style="height:26px; max-width:250px; display:none"></audio>
+        <span class="muted mono" style="font-size:11px">拖动时间轴指针</span>
+        <input id="frameScrub" type="range" min="0" max="0" value="0" />
+        <span id="scrubLabel" class="mono" style="font-size:11px; min-width:95px; text-align:right">0 / 0</span>
+      </div>
+    </div>
+  </div>
+  <div id="tlTooltip" class="tl-tooltip"></div>
+
+  <!-- TOP HERO: CRYSTAL-CLEAR HUMAN-READABLE MODEL OUTPUTS -->
+  <div class="hero-wrap">
+    <div class="hero-card" style="border-color:rgba(59,130,246,0.5)">
+      <div class="hero-hd">
+        <span>💬 嘴上真实回复（PA-9B 9B 主干生成）</span>
+        <div class="row" style="gap:5px">
+          <span id="heroReplyMeta" class="pill">--</span>
+          <span id="heroVoiceState" class="pill">待机监听</span>
+        </div>
+      </div>
+      <div id="heroReplyText" class="hero-reply-text muted">等待语音输入…（开麦说话停顿 0.8s 自动回复，或在下方「预设/录音复盘」点一键运行）</div>
+      <div class="row" style="margin-top:8px; justify-content:space-between">
+        <audio id="heroReplyAudio" controls style="height:28px; flex:1; min-width:180px"></audio>
+      </div>
+    </div>
+
+    <div class="hero-card" style="border-color:rgba(168,85,247,0.5)">
+      <div class="hero-hd">
+        <span>⚡ 手里后台指令（0-Token + b=2 并行增量下发）</span>
+        <div class="row" style="gap:5px">
+          <span id="heroR1WorkerPill" class="pill">Row-1 待机</span>
+          <span id="heroRow1Pill" class="pill">未触发</span>
+        </div>
+      </div>
+      <div id="heroActionHeadline" class="hero-action-big" style="color:#94a3b8">WAIT（等待指令）</div>
+      <div id="heroRow1Note" class="hero-sub muted">尚无后台事务变更指令</div>
+      <div id="heroArgJson" class="hero-json" style="display:none"></div>
+      <div id="heroDispatchStream" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px"></div>
+    </div>
+
+    <div class="hero-card" style="border-color:rgba(16,185,129,0.5)">
+      <div class="hero-hd">
+        <span>🛡️ 安全仲裁最终裁决（TransactionArbiter）</span>
+        <span id="heroArbiterPill" class="pill">待判定</span>
+      </div>
+      <div id="heroArbiterHeadline" class="hero-action-big" style="color:#94a3b8">⏸️ 任务表保持原状</div>
+      <div id="heroArbiterDetail" class="hero-sub muted">所有 T0 / T1 / T2 操作均经确定性状态机与凭证校验后方可执行</div>
+    </div>
+  </div>
+
+  <!-- MAIN 3-COLUMN GLASS-BOX GRID -->
+  <div class="grid">
+    <!-- LEFT: CONTROLS, LIVE MIC, PRESETS, WAV -->
+    <div>
+      <div class="card">
+        <div class="card-hd">
+          <h2>1. 预设场景 & 模式切换</h2>
+          <select id="verifyMode" class="inp" style="padding:3px 6px">
+            <option value="dual_row">双行清洁耳 (Dual-Row)</option>
+            <option value="pure_0token">纯单行 0-Token</option>
+          </select>
+        </div>
+        <select id="presetSelect" class="inp" style="width:100%; margin-bottom:7px"></select>
+        <div id="presetExpected" class="muted" style="font-size:11.5px; line-height:1.45; margin-bottom:9px"></div>
+
+        <div class="tabs" style="margin-bottom:10px">
+          <button class="tab active" data-mode="live">🎙️ 实时开麦流</button>
+          <button class="tab" data-mode="replay">🔬 预设/录音复盘</button>
+          <button class="tab" data-mode="arg">🧩 JSON 写参</button>
+        </div>
+
+        <!-- TAB 1: LIVE 80ms MIC STREAMING -->
+        <div id="pane-live">
+          <div class="row" style="margin-bottom:8px">
+            <button id="btnMicStart" class="btn green" style="flex:1">🎙️ 开启 80ms 实时开麦</button>
+            <button id="btnMicStop" class="btn red" disabled>停止</button>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <button id="btnSpeakToggle" class="btn amber" style="flex:1" disabled>🔊 让模型边说边被我插话 (TALKOVER)</button>
+            <button id="btnResetSess" class="btn" disabled>重置会话</button>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <button id="btnGenReply" class="btn primary" style="flex:1" disabled>💬 让 9B 立即语音回复</button>
+            <button id="btnRunAllQueries" class="btn" style="border-color:#0891b2; color:#67e8f9">🌐 执行全部查询</button>
+          </div>
+          <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#cbd5e1; margin-bottom:5px; cursor:pointer">
+            <input id="chkAutoReply" type="checkbox" checked />
+            停顿 0.8s 自动生成 9B 语音回复（播报时进入 TALKOVER，随时可插嘴打断）
+          </label>
+          <div class="row" style="gap:10px; margin-bottom:8px">
+            <label style="display:flex; align-items:center; gap:5px; font-size:11px; color:#5eead4; cursor:pointer">
+              <input id="chkAutoExec" type="checkbox" checked />
+              🌐 自动执行工具（天气/搜索真联网，其余 Mock）
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; font-size:11px; color:#93c5fd; cursor:pointer">
+              <input id="chkAutoAnnounce" type="checkbox" checked />
+              查完自动播报
+            </label>
+          </div>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:8px; font-size:11.5px; line-height:1.5; margin-bottom:8px">
+            <div class="row" style="justify-content:space-between; margin-bottom:4px">
+              <span class="muted">实时说话通道状态</span>
+              <span id="liveModePill" class="pill">待机</span>
+            </div>
+            <div id="assistantCaption" class="mono" style="color:#93c5fd; min-height:20px">模型待机中…点击「让模型边说」后可直接大声插话测试正交打断！</div>
+          </div>
+
+          <div style="background:rgba(6,182,212,0.07); border:1px solid rgba(6,182,212,0.35); border-radius:7px; padding:8px">
+            <div class="row" style="justify-content:space-between; margin-bottom:5px">
+              <span style="font-size:11.5px; font-weight:700; color:#67e8f9">💉 流式灌注查询/执行结果 → Row-0 KV</span>
+              <span id="kvInjPill" class="pill">0 事件 (+0 tok)</span>
+            </div>
+            <div class="row" style="gap:4px; margin-bottom:6px">
+              <button class="btn" style="padding:3px 6px; font-size:11px; flex:1" onclick="injectPresetQuery('flight')">✈️ 航班结果</button>
+              <button class="btn" style="padding:3px 6px; font-size:11px; flex:1" onclick="injectPresetQuery('charge')">⚡ 超充桩结果</button>
+              <button class="btn" style="padding:3px 6px; font-size:11px; flex:1" onclick="injectPresetQuery('home')">🐱 家居回报</button>
+            </div>
+            <div class="row" style="gap:4px">
+              <input id="injTaskId" class="inp mono" style="width:58px" value="F1" placeholder="ID" />
+              <input id="injResultTxt" class="inp" style="flex:1" value="CA1502 09:00 ¥890; HO1251 14:15 ¥760" placeholder="输入异步查询结果，开麦中随时注入" />
+              <button id="btnInjectKv" class="btn primary" style="padding:4px 8px">注入</button>
+            </div>
+          </div>
+          <audio id="assistantAudio" style="display:none"></audio>
+        </div>
+
+        <!-- TAB 2: PRESET ONE-CLICK REPLAY / RECORD / UPLOAD WAV -->
+        <div id="pane-replay" style="display:none">
+          <div style="margin-bottom:7px">
+            <div class="muted" style="font-size:11px; margin-bottom:3px">前置语句 (Prefix)：</div>
+            <input id="repPrefix" class="inp" style="width:100%" />
+          </div>
+          <div style="margin-bottom:8px">
+            <div class="muted" style="font-size:11px; margin-bottom:3px">插话语句 (Suffix，在模型开口后打断)：</div>
+            <input id="repSuffix" class="inp" style="width:100%" />
+          </div>
+          <button id="btnPresetReplay" class="btn primary" style="width:100%; margin-bottom:8px">▶️ 一键合成音频并逐帧透明剖析 (A100)</button>
+          <div class="row" style="margin-bottom:8px">
+            <button id="btnRecClip" class="btn amber" style="flex:1">🎙️ 录一段真人语音剖析</button>
+            <label class="btn" style="text-align:center; flex:1">📁 上传 WAV/MP3<input id="fileWav" type="file" accept="audio/*" style="display:none" /></label>
+          </div>
+          <audio id="replayAudio" controls style="width:100%; height:32px; margin-top:4px"></audio>
+        </div>
+
+        <!-- TAB 3: DIRECT ROW-1 ZERO-SHOT JSON ARG-DELTA -->
+        <div id="pane-arg" style="display:none">
+          <div class="muted" style="font-size:11px; margin-bottom:3px">用户口语（可填任意未见工具）：</div>
+          <textarea id="argUserText" class="inp" rows="2" style="width:100%; margin-bottom:6px">Book a table for four tonight. Actually hold on, change it to six people instead.</textarea>
+          <div class="row" style="margin-bottom:6px">
+            <input id="argTool" class="inp mono" style="flex:1" value="book_restaurant" placeholder="tool_name" />
+            <input id="argTaskId" class="inp mono" style="width:72px" value="B1" placeholder="task_id" />
+          </div>
+          <input id="argFields" class="inp mono" style="width:100%; margin-bottom:8px" value="restaurant,guests,time" placeholder="fields (comma separated)" />
+          <button id="btnRunArg" class="btn primary" style="width:100%">⚡ 运行 Row-1 零样本 JSON 提取</button>
+          <pre id="argResult" class="raw" style="margin-top:8px; min-height:60px">等待测试…</pre>
+        </div>
+      </div>
+
+      <!-- THRESHOLDS & ACTIVE TASKS EDITOR -->
+      <div class="card">
+        <div class="card-hd">
+          <h2>2. 阈值微调 & 活跃任务表</h2>
+          <button id="btnApplyTasks" class="btn" style="padding:3px 8px">热更新 KV</button>
+        </div>
+        <div class="row" style="margin-bottom:8px; font-size:11px">
+          <label>动作阈值 <span id="thActVal" class="mono">0.84</span>
+            <input id="thAct" type="range" min="0.40" max="0.95" step="0.02" value="0.84" style="width:110px; vertical-align:middle" />
+          </label>
+          <label>闭嘴阈值 <span id="thYldVal" class="mono">0.35</span>
+            <input id="thYld" type="range" min="0.15" max="0.85" step="0.05" value="0.35" style="width:100px; vertical-align:middle" />
+          </label>
+        </div>
+        <div id="taskCards"></div>
+        <details style="margin-top:6px">
+          <summary class="muted" style="cursor:pointer; font-size:11px">编辑原始任务 JSON（支持任意自定义未见工具）</summary>
+          <textarea id="tasksJsonEdit" class="inp mono" rows="8" style="width:100%; margin-top:5px; font-size:11px"></textarea>
+        </details>
+      </div>
+    </div>
+
+    <!-- CENTER: PER-FRAME ACTION BARS + POINTER HEATMAP -->
+    <div>
+      <!-- DUAL-CHANNEL INTERNALS + ACTION BARS + POINTER HEATMAP -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hd">
+            <h2>🎯 0-Token 动作概率 & 闭嘴拆解</h2>
+            <span id="frameModeBadge" class="pill">--</span>
+          </div>
+          <div id="actBars"></div>
+          <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border)">
+            <div class="row" style="justify-content:space-between; font-size:11.5px; margin-bottom:4px">
+              <span style="color:var(--amber); font-weight:700">YieldHead 正交拆解</span>
+              <span id="yieldDecomp" class="mono muted">base -- + delta -- = --</span>
+            </div>
+            <div class="bar-track" style="height:12px">
+              <div id="yieldBar" class="bar-fill" style="width:0%; background:var(--amber)"></div>
+              <div id="yieldThLine" class="bar-th" style="left:35%"></div>
+            </div>
+          </div>
+          <div class="kv-grid" style="margin-top:10px">
+            <div class="kv-box"><div class="k">声道 1 门控 g_h (9B 主干)</div><div id="valGh" class="v" style="color:#60a5fa">--</div></div>
+            <div class="kv-box"><div class="k">声道 2 门控 g_a (音频窗)</div><div id="valGa" class="v" style="color:#34d399">--</div></div>
+            <div class="kv-box"><div class="k">单帧计算耗时 (预算 80ms)</div><div id="valLat" class="v">--</div></div>
+            <div class="kv-box"><div class="k">Row-0 主路积压帧</div><div id="valBacklog" class="v" style="color:var(--green)">0 帧</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hd">
+            <h2>🧭 多槽位指针热力图（Row-0 vs Row-1 清洁耳）</h2>
+            <span id="ptrModeNote" class="muted mono" style="font-size:11px">实时注意力</span>
+          </div>
+          <div class="muted" style="font-size:11px; margin-bottom:4px">Row-0（说话态 0-Token 指针）</div>
+          <div id="ptrBarsR0"></div>
+          <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border)">
+            <div class="row" style="justify-content:space-between; margin-bottom:4px">
+              <span class="muted" style="font-size:11px">Row-1 清洁耳（100% 纯净人声指针）</span>
+              <span id="r1VerdictBadge" class="pill">未触发</span>
+            </div>
+            <div id="ptrBarsR1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: DUAL-ROW COMPARISON SUMMARY, ARBITER AUDIT LEDGER, RAW TELEMETRY -->
+    <div>
+      <div class="card">
+        <div class="card-hd">
+          <h2>⚡ 双行对比 & 延迟账本</h2>
+          <span id="prefillBadge" class="pill">[TASKS] -- tok</span>
+        </div>
+        <div id="summaryGrid" class="kv-grid" style="margin-bottom:8px">
+          <div class="kv-box"><div class="k">纯单行 0-Token</div><div id="sum0T" class="v">--</div></div>
+          <div class="kv-box"><div class="k">双行清洁耳 (Dual-Row)</div><div id="sumDR" class="v" style="color:var(--green)">--</div></div>
+          <div class="kv-box"><div class="k">纯净听话参考 (LISTEN)</div><div id="sumL" class="v" style="color:#93c5fd">--</div></div>
+          <div class="kv-box"><div class="k">闭嘴正交 (Yield)</div><div id="sumY" class="v" style="color:var(--amber)">--</div></div>
+        </div>
+        <div id="argDeltaBanner" style="display:none; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.4); border-radius:7px; padding:7px 9px; margin-bottom:6px">
+          <div style="font-size:11px; color:#6ee7b7; font-weight:700">Row-1 零样本 JSON 增量参数：</div>
+          <div id="argDeltaVal" class="mono" style="font-size:12.5px; margin-top:2px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>🛡️ Row-1 校验 & 确定性仲裁审计日志</h2>
+          <button id="btnClearLogs" class="btn" style="padding:2px 7px; font-size:11px">清空</button>
+        </div>
+        <div id="auditLog" class="log-list">
+          <div class="muted" style="font-size:12px">等待事件…（所有 Row-0 提案、Row-1 清洁耳升级/否决、TransactionArbiter 放行与拦截均在此透明记录）</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>🔍 原始内部数据透视（100% 白盒）</h2>
+          <div class="row" style="gap:4px">
+            <button class="btn" style="padding:2px 7px; font-size:11px" onclick="showRawTab('frame')">当前帧 JSON</button>
+            <button class="btn" style="padding:2px 7px; font-size:11px" onclick="showRawTab('prefix')">[TASKS] 前缀</button>
+            <button class="btn" style="padding:2px 7px; font-size:11px" onclick="showRawTab('kv_stream')">KV 灌注流</button>
+          </div>
+        </div>
+        <pre id="rawInspector" class="raw">连接 A100 后自动显示精确 JSON 帧遥测与 [TASKS] KV 前缀文本。</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACT_COLORS = { WAIT:'#64748b', HOLD:'#3b82f6', PREPARE:'#06b6d4', COMMIT:'#10b981', SUPERSEDE:'#a855f7', CANCEL:'#ef4444', SPAWN:'#14b8a6', UPDATE:'#a855f7' };
+    const ACT_ZH = { WAIT:'观望/无变更', HOLD:'暂缓/摁住', PREPARE:'准备草稿', COMMIT:'提交执行', SUPERSEDE:'修改/覆盖参数', CANCEL:'取消任务', SPAWN:'边听边建单', UPDATE:'增量更新参数' };
+    const ACT_ORDER = ['WAIT', 'HOLD', 'PREPARE', 'COMMIT', 'SUPERSEDE', 'CANCEL'];
+
+    const state = {
+      backend: '',
+      health: null,
+      presets: [],
+      curPreset: null,
+      tasks: [],
+      trustedCred: null,
+      ws: null,
+      micActive: false,
+      audioCtx: null,
+      micStream: null,
+      processor: null,
+      speaking: false,
+      frames: [],         // ring buffer in live mode or full array in replay mode
+      selectedIdx: -1,
+      slotOrder: ['NEW', 'AMBIG'],
+      prefixText: '',
+      kvInjectLog: [],
+      timelineEvents: [],
+      timelineFull: true,
+      timelineHitboxes: [],
+      timelineViewOffset: 0,
+      timelineViewLen: 1,
+      timelinePadL: 102,
+      timelinePadR: 16,
+      isDraggingTimeline: false,
+      rawMode: 'frame',
+      lastR1Event: null,
+      recorder: null,
+      recChunks: [],
+      isRecording: false,
+      currentRunId: null,
+      recordedRuns: [],
+      viewingRecordedRun: null,
+    };
+
+    const $ = id => document.getElementById(id);
+
+    // ---- Auto-load backend URL from query param or /local_config.json ----
+    async function boot() {
+      const basePrefix = location.pathname.startsWith('/pa9b') ? '/pa9b' : '';
+      const qs = new URLSearchParams(location.search);
+      let url = qs.get('backend') || '';
+      if (!url) {
+        try {
+          const r = await fetch(`${basePrefix}/local_config.json`);
+          if (r.ok) {
+            const cfg = await r.json();
+            url = cfg.backend_url || '';
+            if (cfg.upstream_url) {
+              $('backendUrl').title = `同源反向代理 -> A100: ${cfg.upstream_url}`;
+            }
+          }
+        } catch (_) {}
+      }
+      if (!url || url === 'SAME_ORIGIN') {
+        url = `${location.origin}${basePrefix}`;
+      }
+      if (url) {
+        $('backendUrl').value = url;
+        await connectBackend();
+      }
+    }
+
+    async function connectBackend() {
+      const raw = $('backendUrl').value.trim().replace(/\/+$/, '');
+      if (!raw) return alert('请先填写 A100 后端地址（例如 https://xxxx.trycloudflare.com）');
+      state.backend = raw;
+      $('gpuPill').className = 'pill warn';
+      $('gpuPill').textContent = '正在连接 A100…';
+      try {
+        const [hr, pr, rr] = await Promise.all([
+          fetch(`${raw}/api/health`),
+          fetch(`${raw}/api/presets`),
+          fetch(`${raw}/api/runs?limit=20`).catch(() => null),
+        ]);
+        if (!hr.ok) throw new Error(`HTTP ${hr.status}`);
+        state.health = await hr.json();
+        const pd = await pr.json();
+        state.presets = pd.presets || [];
+
+        const h = state.health;
+        $('gpuPill').className = 'pill ok';
+        $('gpuPill').textContent = `● ${h.gpu.replace('NVIDIA ', '')} · ${h.vram_allocated_gib}/${h.vram_total_gib} GiB · ${h.model}`;
+        $('fusionPill').className = 'pill ok';
+        $('fusionPill').textContent = `open_user=${h.fusion_scales.open_user_scale} · ptr_a(L/T)=${h.fusion_scales.ptr_a_scale_listen}/${h.fusion_scales.ptr_a_scale_talkover}`;
+        $('kvPill').textContent = `Ch-2 KV: ${h.ch2_kv_cache_kib} KiB · KV-Prefill=${h.use_kv_prefill}`;
+
+        const sel = $('presetSelect');
+        sel.innerHTML = state.presets.map(p => `<option value="${p.id}">${p.title}</option>`).join('');
+        if (state.presets.length) applyPreset(state.presets[0].id);
+        $('rawInspector').textContent = JSON.stringify(h, null, 2);
+
+        if (rr && rr.ok) {
+          const rd = await rr.json();
+          populateRunHistory(rd.runs || []);
+          const featured = (rd.runs || []).find(r =>
+            (r.audio?.total_frames || 0) >= 50 &&
+            ((r.counts?.tasks_spawned || 0) > 0 || (r.counts?.tool_exec_done || 0) > 0) &&
+            (r.counts?.assistant_replies || 0) > 0
+          ) || (rd.runs || []).find(r => (r.audio?.total_frames || 0) >= 50);
+          if (featured && !state.micActive && !state.frames.length) {
+            $('runHistorySelect').value = featured.run_id;
+            await loadRecordedRun(featured.run_id);
+          }
+        }
+      } catch (e) {
+        $('gpuPill').className = 'pill err';
+        $('gpuPill').textContent = `连接失败: ${e.message}`;
+      }
+    }
+
+    function applyPreset(pid) {
+      const p = state.presets.find(x => x.id === pid);
+      if (!p) return;
+      state.viewingRecordedRun = null;
+      state.curPreset = p;
+      state.tasks = JSON.parse(JSON.stringify(p.tasks));
+      state.trustedCred = p.trusted_credential ? JSON.parse(JSON.stringify(p.trusted_credential)) : null;
+      $('presetExpected').textContent = `预期行为：${p.expected}`;
+      $('repPrefix').value = p.sample_user_prefix;
+      $('repSuffix').value = p.sample_user_suffix;
+      if (p.arg_delta_tool) {
+        $('argUserText').value = `${p.sample_user_prefix} ${p.sample_user_suffix}`;
+        $('argTool').value = p.arg_delta_tool.tool_name;
+        $('argTaskId').value = p.arg_delta_tool.task_id;
+        $('argFields').value = p.arg_delta_tool.fields.join(',');
+      }
+      renderTaskCards(state.tasks);
+      $('tasksJsonEdit').value = JSON.stringify(state.tasks, null, 2);
+      if (state.ws && state.ws.readyState === 1) sendLiveConfig();
+    }
+
+    const REAL_TOOLS = new Set(['check_weather', 'get_weather', 'weather', 'web_search', 'search_web', 'search_info', 'search_news']);
+    function isRealToolName(tn) { return REAL_TOOLS.has(String(tn || '').trim().toLowerCase()); }
+    function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function renderTaskCards(tasks, highlightTid = null, changedFields = null) {
+      const box = $('taskCards');
+      if (!tasks || !tasks.length) {
+        box.innerHTML = `<div class="muted" style="font-size:11.5px; padding:10px; border:1px dashed var(--border); border-radius:7px; line-height:1.55">✨ <b>空工单自由模式</b>：直接开启实时开麦说话，助手会边听边自动识别并新建多项工单（查天气 / 搜信息走真实联网，查航班 / 提醒 / 车控走 Mock，订票 / 发邮件 / 转账自动进 T2 高危草稿待确认）。</div>`;
+        return;
+      }
+      box.innerHTML = tasks.map(t => {
+        const isT2 = t.tier === 'T2';
+        const isReal = isRealToolName(t.tool_name);
+        const hasCred = state.trustedCred && state.trustedCred.task_id === t.task_id;
+        const isHi = highlightTid === t.task_id;
+        const em = t.exec_meta || null;
+        const argsHtml = Object.entries(t.args || {}).map(([k, v]) => {
+          const isNew = isHi && changedFields && Object.prototype.hasOwnProperty.call(changedFields, k);
+          return isNew
+            ? `<span style="color:#34d399; font-weight:700; background:rgba(16,185,129,0.18); padding:0 4px; border-radius:3px">${escHtml(k)}=${escHtml(JSON.stringify(v))}</span>`
+            : `<span>${escHtml(k)}=${escHtml(JSON.stringify(v))}</span>`;
+        }).join(' · ');
+        const modePill = isReal
+          ? `<span class="badge" style="background:rgba(13,148,136,0.22); color:#5eead4; border:1px solid rgba(45,212,191,0.4)">🌐 真实联网</span>`
+          : `<span class="badge" style="background:rgba(99,102,241,0.18); color:#a5b4fc; border:1px solid rgba(129,140,248,0.35)">🧪 Mock</span>`;
+        let execStatusHtml = '';
+        if (em) {
+          if (em.status === 'RUNNING') {
+            execStatusHtml = `<span class="pill warn" style="font-size:10px; padding:1px 6px">⏳ ${isReal ? '联网请求中…' : 'Mock 执行中…'}</span>`;
+          } else if (em.status === 'DONE') {
+            execStatusHtml = `<span class="pill ok" style="font-size:10px; padding:1px 6px">✅ ${escHtml(em.provider || em.mode)} ${em.elapsed_ms ? em.elapsed_ms + 'ms' : ''}</span>`;
+          } else if (em.status === 'DROPPED' || em.status === 'CANCELED') {
+            execStatusHtml = `<span class="pill err" style="font-size:10px; padding:1px 6px">✂️ ${escHtml(em.status)}</span>`;
+          }
+        }
+        const canRun = !isT2 || hasCred;
+        const tnLow = String(t.tool_name || '').toLowerCase();
+        let quickInputHtml = '';
+        if (tnLow === 'check_weather') {
+          const cVal = escHtml((t.args && t.args.city) || '上海');
+          const dVal = escHtml((t.args && t.args.date) || '明天');
+          quickInputHtml = `
+            <div class="row" style="gap:4px; margin-top:5px">
+              <input id="qCity_${t.task_id}" class="inp" style="width:76px; padding:2px 6px; font-size:11px" value="${cVal}" placeholder="城市" />
+              <input id="qDate_${t.task_id}" class="inp" style="width:54px; padding:2px 6px; font-size:11px" value="${dVal}" placeholder="日期" />
+              <button class="btn" style="padding:2px 8px; font-size:11px; border-color:#0d9488; color:#5eead4" onclick="runTaskTool('${t.task_id}', 'weather')">▶ 查天气</button>
+            </div>`;
+        } else if (tnLow === 'web_search' || tnLow === 'search_web' || tnLow === 'search_info') {
+          const qVal = escHtml((t.args && (t.args.query || t.args.q)) || '');
+          quickInputHtml = `
+            <div class="row" style="gap:4px; margin-top:5px">
+              <input id="qSearch_${t.task_id}" class="inp" style="flex:1; padding:2px 6px; font-size:11px" value="${qVal}" placeholder="输入搜索关键词" />
+              <button class="btn" style="padding:2px 8px; font-size:11px; border-color:#0d9488; color:#5eead4" onclick="runTaskTool('${t.task_id}', 'search')">▶ 搜信息</button>
+            </div>`;
+        }
+        return `
+          <div class="task-card ${isHi ? 'highlight' : ''}">
+            <div class="row" style="justify-content:space-between; margin-bottom:4px">
+              <div class="row" style="gap:5px">
+                <span class="mono" style="font-weight:700">${escHtml(t.task_id)}</span>
+                <span class="badge b-${t.tier}">${t.tier}</span>
+                ${modePill}
+                <span class="muted mono" style="font-size:11px">${escHtml(t.tool_name)}</span>
+              </div>
+              <div class="row" style="gap:5px">
+                ${execStatusHtml}
+                <span class="badge b-${t.stage}">${t.stage}</span>
+                <span class="muted mono" style="font-size:10px; ${isHi ? 'color:#fcd34d;font-weight:700' : ''}">ep=${t.epoch}</span>
+                ${!quickInputHtml ? `<button class="btn" style="padding:1px 6px; font-size:10.5px" ${canRun ? '' : 'disabled title="需先签发 T2 凭证"'} onclick="runTaskTool('${t.task_id}', 'generic')">${canRun ? '▶ 执行' : '🔒'}</button>` : ''}
+              </div>
+            </div>
+            <div class="mono muted" style="font-size:11px; word-break:break-all">${argsHtml || '{}'}</div>
+            ${quickInputHtml}
+            ${t.result ? `<div class="mono" style="font-size:11px; color:${isReal ? '#5eead4' : '#c4b5fd'}; margin-top:5px; background:${isReal ? 'rgba(13,148,136,0.12)' : 'rgba(99,102,241,0.12)'}; border-left:2px solid ${isReal ? '#14b8a6' : '#818cf8'}; padding:4px 6px; border-radius:4px; line-height:1.45">${isReal ? '🌐' : '🧪'} ${escHtml(t.result)}</div>` : ''}
+            ${isT2 ? `<label style="display:flex; align-items:center; gap:5px; margin-top:5px; font-size:11px; color:${hasCred ? '#6ee7b7' : '#fca5a5'}; cursor:pointer">
+              <input type="checkbox" ${hasCred ? 'checked' : ''} onchange="toggleT2Cred('${t.task_id}', this.checked)" />
+              ${hasCred ? '✅ 已签发 T2 可信安全凭证（允许 COMMIT）' : '🔒 未签发 T2 凭证（Arbiter 硬拦截 COMMIT）'}
+            </label>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.runTaskTool = async function(tid, kind) {
+      const t = state.tasks.find(x => x.task_id === tid);
+      if (!t) return;
+      let argsOverride = null;
+      if (kind === 'weather') {
+        const city = ($(`qCity_${tid}`)?.value || '').trim();
+        const date = ($(`qDate_${tid}`)?.value || '').trim();
+        argsOverride = { ...(t.args || {}), ...(city ? { city } : {}), ...(date ? { date } : {}) };
+        t.args = argsOverride;
+      } else if (kind === 'search') {
+        const query = ($(`qSearch_${tid}`)?.value || '').trim();
+        argsOverride = { ...(t.args || {}), ...(query ? { query } : {}) };
+        t.args = argsOverride;
+      }
+      $('tasksJsonEdit').value = JSON.stringify(state.tasks, null, 2);
+
+      // If live WebSocket session is open -> run async inside session & stream straight into Row-0 KV!
+      if (state.ws && state.ws.readyState === 1) {
+        state.ws.send(JSON.stringify({
+          type: 'run_tool',
+          task_id: tid,
+          args_override: argsOverride,
+          announce: $('chkAutoAnnounce').checked,
+        }));
+        return;
+      }
+      // Fallback when mic is not open yet -> direct REST /api/tool_exec test so user can try live weather/search anytime!
+      if (!state.backend) return alert('请先连接 A100！');
+      t.exec_meta = { status: 'RUNNING', mode: isRealToolName(t.tool_name) ? 'LIVE_API' : 'MOCK' };
+      renderTaskCards(state.tasks, tid);
+      try {
+        const r = await fetch(`${state.backend}/api/tool_exec`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task_id: t.task_id, tool_name: t.tool_name, args: t.args || {}, epoch: t.epoch || 1 }),
+        });
+        const res = await r.json();
+        t.result = res.summary || '';
+        t.stage = res.ok ? 'COMPLETED' : t.stage;
+        t.exec_meta = { status: res.ok ? 'DONE' : 'ERROR', mode: res.mode, provider: res.provider, elapsed_ms: res.elapsed_ms, details: res.details };
+        renderTaskCards(state.tasks, tid);
+        addLog(`${res.mode === 'LIVE_API' ? '🌐' : '🧪'} <b>[${res.mode} · ${res.provider}]</b> <code>${res.task_id}</code>(${res.tool_name}, ${res.elapsed_ms}ms) → ${escHtml(res.summary)}`, res.ok ? 'accept' : 'reject');
+      } catch (e) {
+        t.exec_meta = { status: 'ERROR', mode: 'ERROR' };
+        renderTaskCards(state.tasks, tid);
+        addLog(`❌ 工具执行失败: ${escHtml(e.message)}`, 'reject');
+      }
+    };
+
+    window.toggleT2Cred = function(tid, on) {
+      const t = state.tasks.find(x => x.task_id === tid);
+      state.trustedCred = on && t ? { task_id: tid, epoch: t.epoch } : null;
+      renderTaskCards(state.tasks);
+      if (state.ws && state.ws.readyState === 1) sendLiveConfig();
+    };
+
+    function addLog(html, cls = '') {
+      const box = $('auditLog');
+      if (box.children.length === 1 && box.children[0].classList.contains('muted')) box.innerHTML = '';
+      const d = document.createElement('div');
+      d.className = `log-item ${cls}`;
+      d.innerHTML = html;
+      box.prepend(d);
+    }
+
+    // ---- RENDER PER-FRAME GLASS-BOX TELEMETRY ----
+    function renderBars(containerId, mapObj, colorMap, thVal = null) {
+      const el = $(containerId);
+      const entries = Object.entries(mapObj || {});
+      el.innerHTML = entries.map(([k, v]) => {
+        const pct = Math.min(100, Math.max(0, v * 100));
+        const col = typeof colorMap === 'function' ? colorMap(k, v) : (colorMap[k] || '#3b82f6');
+        const showTh = thVal !== null && k !== 'WAIT';
+        return `
+          <div class="bar-row">
+            <span class="mono" style="font-size:11px; text-align:right; color:${pct >= 50 ? '#fff' : 'var(--muted)'}">${k}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${col}"></div>
+              ${showTh ? `<div class="bar-th" style="left:${(thVal*100).toFixed(1)}%"></div>` : ''}
+            </div>
+            <span class="mono" style="font-size:11px; text-align:right">${pct.toFixed(1)}%</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function inspectFrame(f, r1Override = null) {
+      if (!f) return;
+      $('frameReadout').textContent = `Frame #${f.t} · ${f.t_ms} ms · RMS=${f.rms.toFixed(3)}`;
+      $('frameModeBadge').textContent = f.speaking ? 'TALKOVER (边说)' : 'LISTEN (安静听)';
+      $('frameModeBadge').className = f.speaking ? 'pill warn' : 'pill ok';
+
+      const actTh = parseFloat($('thAct').value);
+      const yldTh = parseFloat($('thYld').value);
+      renderBars('actBars', f.act_probs, ACT_COLORS, actTh);
+
+      const yp = f.yield_info ? f.yield_info.prob : f.yield_prob;
+      const yb = f.yield_info ? f.yield_info.base_logit : f.yield_base_logit;
+      const yd = f.yield_info ? f.yield_info.delta_logit : f.yield_delta_logit;
+      $('yieldDecomp').textContent = `base(${yb}) + delta(${yd >= 0 ? '+' : ''}${yd}) → ${(yp * 100).toFixed(1)}%`;
+      $('yieldBar').style.width = `${(yp * 100).toFixed(1)}%`;
+      $('yieldThLine').style.left = `${(yldTh * 100).toFixed(1)}%`;
+
+      const gh = f.internals ? f.internals.g_h : f.g_h;
+      const ga = f.internals ? f.internals.g_a : f.g_a;
+      $('valGh').textContent = Number(gh).toFixed(3);
+      $('valGa').textContent = Number(ga).toFixed(3);
+      if (f.lat_ms) {
+        $('valLat').textContent = `${f.lat_ms.total} ms`;
+        $('valLat').style.color = f.lat_ms.total <= 80 ? 'var(--green)' : 'var(--red)';
+        $('valBacklog').textContent = `${f.internals.backlog_frames} 帧`;
+      } else {
+        $('valLat').textContent = '离线全帧复盘';
+        $('valLat').style.color = '#93c5fd';
+      }
+
+      renderBars('ptrBarsR0', f.ptr_probs, (k, v) => v >= 0.45 ? '#3b82f6' : '#475569');
+      const r1Ptrs = r1Override || f.listen_ptr_probs || (state.lastR1Event && state.lastR1Event.r1_clean_ear && state.lastR1Event.r1_clean_ear.ptr_probs);
+      if (r1Ptrs) {
+        renderBars('ptrBarsR1', r1Ptrs, (k, v) => v >= 0.45 ? '#10b981' : '#475569');
+      } else {
+        $('ptrBarsR1').innerHTML = '<div class="muted" style="font-size:11px; padding:4px 0">待触发 Row-1 清洁耳校验…</div>';
+      }
+
+      if (state.rawMode === 'frame') {
+        $('rawInspector').textContent = JSON.stringify(f, null, 2);
+      }
+    }
+
+    window.showRawTab = function(mode) {
+      state.rawMode = mode;
+      if (mode === 'prefix') {
+        $('rawInspector').textContent = state.prefixText || '尚未完成 [TASKS] KV 预填充';
+      } else if (mode === 'kv_stream') {
+        $('rawInspector').textContent = state.kvInjectLog.length
+          ? state.kvInjectLog.map(ev => `#${ev.event_id} [${ev.kind}] @${ev.t_ms}ms (+${ev.tokens} tok, ${ev.inject_ms}ms, ${ev.method}, kv_pos=${ev.total_kv_pos}/1024)\n${ev.raw_block}`).join('\n')
+          : '尚无流式 KV 灌注事件（开麦后点左侧「注入」或触发后台执行后实时显示）';
+      } else {
+        const f = state.frames[state.selectedIdx >= 0 ? state.selectedIdx : state.frames.length - 1];
+        if (f) $('rawInspector').textContent = JSON.stringify(f, null, 2);
+      }
+    };
+
+    window.injectPresetQuery = function(kind) {
+      const presets = {
+        flight: { id: 'F1', tool: 'search_flights', txt: 'CA1502 09:00 ¥890; MU5103 10:30 ¥920; HO1251 14:15 ¥760 (最便宜)' },
+        charge: { id: 'C1', tool: 'charge_station_search', txt: '阳澄湖服务区超充站 距12km 空闲6枪 250kW; 昆山服务区 距28km 空闲2枪' },
+        home:   { id: 'V1', tool: 'robot_vacuum', txt: '客厅已清扫68% 电量42%; 喂猫器左碗余粮12g 右碗已空' },
+      };
+      const p = presets[kind];
+      if (!p) return;
+      $('injTaskId').value = p.id;
+      $('injResultTxt').value = p.txt;
+      sendInjectResult(p.id, p.tool, p.txt);
+    };
+
+    function sendInjectResult(taskId, toolName, resultText) {
+      if (!state.ws || state.ws.readyState !== 1) return alert('请先点击「开启 80ms 实时开麦」建立实时会话，再流式灌注查询结果！');
+      state.ws.send(JSON.stringify({
+        type: 'inject_result',
+        task_id: taskId,
+        tool_name: toolName || '',
+        result_text: resultText,
+        stage: 'COMPLETED',
+      }));
+    }
+
+    // ---- FULL-WIDTH 4-TRACK SYNCHRONIZED MULTITRACK TIMELINE (HiDPI) ----
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function truncText(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let s = text;
+      while (s.length > 2 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+      return s + '…';
+    }
+
+    function drawScope() {
+      const cvs = $('scopeCanvas');
+      const rectW = Math.max(700, Math.floor((cvs.parentElement?.clientWidth || 1200) - 28));
+      const W = rectW, H = 408;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(H * dpr)) {
+        cvs.width = Math.round(W * dpr);
+        cvs.height = Math.round(H * dpr);
+      }
+      const ctx = cvs.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      state.timelineHitboxes = [];
+
+      const padL = state.timelinePadL, padR = state.timelinePadR;
+      const plotW = W - padL - padR;
+
+      // Track geometry
+      const rulerH = 24;
+      const t1 = { top: 26, h: 82, name: '🎙️ 说话波形', sub: '用户音频 RMS' };
+      const t2 = { top: 112, h: 56, name: '🔊 发声/回复', sub: '播报·闭嘴·9B' };
+      const t3 = { top: 172, h: 126, name: '⚡ 决策与触发', sub: '动作·JSON·KV' };
+      const t4 = { top: 302, h: 98, name: '📊 概率曲线', sub: '6动作 + Yield' };
+      const tracks = [t1, t2, t3, t4];
+
+      // Draw track backgrounds & left gutter labels
+      ctx.fillStyle = '#090e18';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#0f1625';
+      ctx.fillRect(0, 0, padL - 2, H);
+      ctx.strokeStyle = '#1f2b42'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL - 1, 0); ctx.lineTo(padL - 1, H); ctx.stroke();
+
+      tracks.forEach(tr => {
+        ctx.fillStyle = 'rgba(19, 27, 44, 0.55)';
+        ctx.fillRect(padL, tr.top, plotW, tr.h);
+        ctx.strokeStyle = '#1d283d'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, tr.top); ctx.lineTo(W, tr.top); ctx.stroke();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11.5px -apple-system, sans-serif';
+        ctx.fillText(tr.name, 8, tr.top + 20);
+        ctx.fillStyle = '#64748b'; ctx.font = '10px -apple-system, sans-serif';
+        ctx.fillText(tr.sub, 10, tr.top + 35);
+      });
+
+      const fs = state.frames;
+      if (!fs.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '13px -apple-system, sans-serif';
+        ctx.fillText('等待 80ms 音频流入：点击左下「开启 80ms 实时开麦」直接说话，或切到「预设/录音复盘」点一键剖析 → 上下轨道将实时按时间对齐绘制', padL + 18, t1.top + 46);
+        return;
+      }
+
+      const maxWin = state.timelineFull ? fs.length : 160;
+      const view = fs.length > maxWin ? fs.slice(-maxWin) : fs;
+      const n = view.length;
+      const offset = fs.length - n;
+      state.timelineViewOffset = offset;
+      state.timelineViewLen = n;
+      const firstT = view[0].t;
+      const lastT = view[n - 1].t;
+      const tSpan = Math.max(1, lastT - firstT);
+      const xOfIdx = i => padL + (n === 1 ? plotW / 2 : (i * plotW) / (n - 1));
+      const xOfFrameT = tf => {
+        if (n === 1) return padL + plotW / 2;
+        const frac = (tf - firstT) / tSpan;
+        return padL + Math.max(0, Math.min(1, frac)) * plotW;
+      };
+
+      // ---- TIME RULER & VERTICAL SECOND GRIDLINES ----
+      const totalSec = (tSpan * 0.08);
+      const stepSec = totalSec <= 4 ? 0.5 : (totalSec <= 16 ? 1.0 : (totalSec <= 35 ? 2.0 : 5.0));
+      const startSec = Math.ceil((firstT * 0.08) / stepSec) * stepSec;
+      ctx.font = '10.5px ui-monospace, Menlo, monospace';
+      for (let sec = startSec; sec <= lastT * 0.08 + 0.01; sec += stepSec) {
+        const tf = sec / 0.08;
+        const x = xOfFrameT(tf);
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, rulerH); ctx.lineTo(x, H); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(`${sec.toFixed(stepSec < 1 ? 1 : 0)}s`, x + 3, 16);
+      }
+
+      // ---- TRACK 1: SYMMETRIC USER SPEECH WAVEFORM + LISTEN/TALKOVER RIBBON ----
+      const bw = Math.max(2, plotW / Math.max(24, n));
+      let spRibbonStartX = null;
+      view.forEach((f, i) => {
+        const x = xOfIdx(i);
+        ctx.fillStyle = f.speaking ? 'rgba(168, 85, 247, 0.16)' : 'rgba(59, 130, 246, 0.07)';
+        ctx.fillRect(x - bw / 2, t1.top + 1, bw + 0.5, t1.h - 2);
+        if (f.speaking && spRibbonStartX === null) spRibbonStartX = x;
+      });
+      if (spRibbonStartX !== null) {
+        ctx.fillStyle = 'rgba(192, 132, 252, 0.85)';
+        ctx.font = 'bold 10px -apple-system, sans-serif';
+        ctx.fillText('TALKOVER 模型播报区间（边说边被插话）', Math.min(W - 220, spRibbonStartX + 5), t1.top + 13);
+      }
+      // Center baseline
+      const t1Mid = t1.top + t1.h / 2 + 4;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.beginPath(); ctx.moveTo(padL, t1Mid); ctx.lineTo(W - padR, t1Mid); ctx.stroke();
+      // Mirror waveform bars
+      const barW = Math.max(1.8, Math.min(5.5, (plotW / Math.max(20, n)) * 0.72));
+      view.forEach((f, i) => {
+        const x = xOfIdx(i);
+        const norm = Math.min(1, Math.pow(Math.max(0, f.rms) * 5.2, 0.78));
+        const amp = Math.max(1.5, norm * (t1.h * 0.42));
+        const isTrig = Boolean(f.arbiter_event || f._hasR1);
+        ctx.fillStyle = isTrig ? '#34d399' : (f.speaking ? '#c084fc' : '#60a5fa');
+        roundRectPath(ctx, x - barW / 2, t1Mid - amp, barW, amp * 2, 1.5);
+        ctx.fill();
+      });
+
+      // ---- TRACK 2: ASSISTANT SPEAKING BAR + YIELD CUT-OFF + 9B REAL REPLY BUBBLES ----
+      // Continuous speaking spans
+      let inSp = false, spX0 = 0;
+      view.forEach((f, i) => {
+        const x = xOfIdx(i);
+        if (f.speaking && !inSp) { inSp = true; spX0 = x; }
+        if ((!f.speaking || i === n - 1) && inSp) {
+          const spX1 = f.speaking ? x + bw / 2 : x;
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+          ctx.lineWidth = 1;
+          roundRectPath(ctx, spX0, t2.top + 8, Math.max(6, spX1 - spX0), 16, 4);
+          ctx.fill(); ctx.stroke();
+          if (spX1 - spX0 > 68) {
+            ctx.fillStyle = '#fde68a'; ctx.font = 'bold 10px -apple-system, sans-serif';
+            ctx.fillText('🔊 助手播报中', spX0 + 6, t2.top + 20);
+          }
+          inSp = false;
+        }
+      });
+
+      const visEvents = state.timelineEvents.filter(ev => ev.t >= firstT - 2 && ev.t <= lastT + 2);
+
+      // Yield cut-off markers in Track 2
+      visEvents.filter(ev => ev.kind === 'yield').forEach(ev => {
+        const x = xOfFrameT(ev.t);
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x, t1.top); ctx.lineTo(x, t4.top + t4.h); ctx.stroke();
+        ctx.restore();
+        const label = `✂️ YIELD 闭嘴 @${(ev.t_ms / 1000).toFixed(2)}s`;
+        ctx.font = 'bold 10.5px -apple-system, sans-serif';
+        const tw = Math.min(180, ctx.measureText(label).width + 14);
+        const bx = Math.max(padL + 2, Math.min(W - padR - tw - 2, x - 4));
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
+        roundRectPath(ctx, bx, t2.top + 6, tw, 20, 5); ctx.fill();
+        ctx.fillStyle = '#0b0f17';
+        ctx.fillText(truncText(ctx, label, tw - 10), bx + 6, t2.top + 20);
+        state.timelineHitboxes.push({ x: bx, y: t2.top + 6, w: tw, h: 20, tip: `✂️ YieldHead 正交闭嘴\n时间: ${(ev.t_ms/1000).toFixed(2)}s (Frame #${ev.t})\n概率: ${(ev.prob*100).toFixed(1)}%\n效果: 立刻切断助手播音，后台任务全部保留` });
+      });
+
+      // 9B Real Reply pills in Track 2 lower row
+      let lastReplyRight = padL;
+      visEvents.filter(ev => ev.kind === 'reply').forEach(ev => {
+        const x = xOfFrameT(ev.t);
+        const raw = `💬 ${ev.text}`;
+        ctx.font = 'bold 11px -apple-system, sans-serif';
+        const availW = Math.min(460, Math.max(160, W - padR - Math.max(padL + 6, lastReplyRight + 4) - 4));
+        const txt = truncText(ctx, raw, availW - 14);
+        const tw = Math.min(availW, ctx.measureText(txt).width + 14);
+        const bx = Math.max(padL + 2, Math.min(W - padR - tw - 2, Math.max(x - tw * 0.45, lastReplyRight + 4)));
+        lastReplyRight = bx + tw;
+        ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x, t1.top); ctx.lineTo(x, t2.top + 30); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.28)';
+        ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 1.2;
+        roundRectPath(ctx, bx, t2.top + 30, tw, 21, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#eff6ff';
+        ctx.fillText(txt, bx + 7, t2.top + 44);
+        state.timelineHitboxes.push({ x: bx, y: t2.top + 30, w: tw, h: 21, tip: `💬 PA-9B 9B 真实回复 (@${(ev.t_ms/1000).toFixed(2)}s · ${ev.tokens || 0} tok)\n${ev.text}` });
+      });
+
+      // ---- TRACK 3: DECISIONS, TRIGGERS, JSON ARG-DELTA & KV INJECTIONS (3 NON-OVERLAPPING LANES) ----
+      // Subtle lane labels on right edge
+      ctx.fillStyle = 'rgba(100,116,139,0.55)'; ctx.font = '10px -apple-system, sans-serif';
+      ctx.fillText('动作/仲裁', padL + 4, t3.top + 13);
+      ctx.fillText('Row-1/写参', padL + 4, t3.top + 55);
+      ctx.fillText('KV 流式灌注', padL + 4, t3.top + 97);
+      ctx.strokeStyle = 'rgba(30,41,59,0.85)'; ctx.lineWidth = 1;
+      [t3.top + 42, t3.top + 84].forEach(ly => {
+        ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(W - padR, ly); ctx.stroke();
+      });
+
+      // Lane 3a: Action / Arbiter decisions
+      let lastL1Right = padL + 52;
+      visEvents.filter(ev => ev.kind === 'arbiter').forEach(ev => {
+        const x = xOfFrameT(ev.t);
+        const col = ev.accepted === false ? '#ef4444' : (ACT_COLORS[ev.action] || '#3b82f6');
+        // Vertical drop line connecting straight up to Track 1 waveform!
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x, t1.top); ctx.lineTo(x, t3.top + 16); ctx.stroke();
+        ctx.restore();
+        // Anchor dot on waveform baseline
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(x, t1Mid, 4, 0, Math.PI * 2); ctx.fill();
+
+        const verdictIcon = ev.accepted === false ? '🚫拦截' : '✅';
+        const epTag = ev.epoch ? ` ep=${ev.epoch}` : '';
+        const label = `${ev.action}→${ev.target || '-'}${epTag} ${verdictIcon}`;
+        ctx.font = 'bold 11px ui-monospace, -apple-system, sans-serif';
+        const tw = Math.min(240, ctx.measureText(label).width + 16);
+        const bx = Math.max(padL + 52, Math.min(W - padR - tw - 2, Math.max(x - 10, lastL1Right + 4)));
+        lastL1Right = bx + tw;
+        ctx.fillStyle = ev.accepted === false ? 'rgba(239,68,68,0.22)' : `${col}33`;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+        roundRectPath(ctx, bx, t3.top + 12, tw, 24, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(truncText(ctx, label, tw - 12), bx + 8, t3.top + 28);
+        state.timelineHitboxes.push({
+          x: bx, y: t3.top + 12, w: tw, h: 24,
+          tip: `⚡ 决策触发 @${(ev.t_ms/1000).toFixed(2)}s (Frame #${ev.t})\n动作: ${ev.action}（${ACT_ZH[ev.action] || ev.action}）\n目标: ${ev.target || '-'}${epTag}\n仲裁: ${ev.accepted === false ? '🚫 REJECTED' : '✅ ACCEPTED'} (${ev.reason || ''})${ev.trigger_reason ? '\n触发方式: ' + ev.trigger_reason : ''}`,
+        });
+      });
+
+      // Lane 3b: Row-1 Clean-Ear + Async b=2 JSON Arg-Delta
+      let lastL2Right = padL + 60;
+      visEvents.filter(ev => ev.kind === 'row1' || ev.kind === 'arg_delta').forEach(ev => {
+        const x = xOfFrameT(ev.t);
+        const isArg = ev.kind === 'arg_delta';
+        const col = isArg ? '#10b981' : (ev.verdict === 'VETOED' ? '#f59e0b' : '#a855f7');
+        if (isArg && ev.t_start !== undefined && ev.t_start !== null) {
+          const x0 = xOfFrameT(ev.t_start);
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+          roundRectPath(ctx, Math.min(x0, x), t3.top + 54, Math.max(4, Math.abs(x - x0)), 22, 4);
+          ctx.fill();
+        }
+        ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = col; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(x, t1.top); ctx.lineTo(x, t3.top + 54); ctx.stroke();
+        ctx.restore();
+
+        const label = isArg
+          ? `🧩 ${ev.raw_json}`
+          : (ev.upgradeTxt ? `🧠 ${ev.upgradeTxt}` : `🧠 R1:${ev.verdict}`);
+        ctx.font = 'bold 11px ui-monospace, -apple-system, sans-serif';
+        const tw = Math.min(260, ctx.measureText(label).width + 16);
+        const bx = Math.max(padL + 60, Math.min(W - padR - tw - 2, Math.max(x - 10, lastL2Right + 4)));
+        lastL2Right = bx + tw;
+        ctx.fillStyle = `${col}2e`; ctx.strokeStyle = col; ctx.lineWidth = 1.3;
+        roundRectPath(ctx, bx, t3.top + 54, tw, 24, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isArg ? '#6ee7b7' : '#f3e8ff';
+        ctx.fillText(truncText(ctx, label, tw - 12), bx + 8, t3.top + 70);
+        state.timelineHitboxes.push({
+          x: bx, y: t3.top + 54, w: tw, h: 24,
+          tip: isArg
+            ? `🧩 Row-1 零样本 JSON 增量写参 (@${(ev.t_ms/1000).toFixed(2)}s)\n${ev.raw_json}${ev.elapsed_ms ? '\n耗时: ' + ev.elapsed_ms + ' ms' : ''}${ev.epoch ? ' · ep=' + ev.epoch : ''}`
+            : `🧠 Row-1 清洁耳校验 (@${(ev.t_ms/1000).toFixed(2)}s)\n裁决: ${ev.verdict}\n${ev.detail || ''}`,
+        });
+      });
+
+      // Lane 3c: Async Tool Execution Spans (LIVE_API / MOCK) + Streaming KV Injections ([TOOL_RES] / [TASK_EVT])
+      let lastL3Right = padL + 66;
+      const toolExecEvs = visEvents.filter(ev => ev.kind === 'tool_exec');
+      const kvOnlyEvs = visEvents.filter(ev => ev.kind === 'kv');
+      toolExecEvs.forEach(ev => {
+        const x = xOfFrameT(ev.t);
+        const isLive = ev.mode === 'LIVE_API';
+        const isAbort = ev.status === 'CANCELED' || ev.status === 'DROPPED';
+        const col = isAbort ? '#ef4444' : (isLive ? '#14b8a6' : '#818cf8');
+        if (ev.t_start !== undefined && ev.t_start !== null) {
+          const x0 = xOfFrameT(ev.t_start);
+          ctx.fillStyle = isAbort ? 'rgba(239,68,68,0.18)' : (isLive ? 'rgba(20,184,166,0.22)' : 'rgba(129,140,248,0.20)');
+          roundRectPath(ctx, Math.min(x0, x), t3.top + 90, Math.max(6, Math.abs(x - x0)), 21, 5);
+          ctx.fill();
+        }
+        const icon = isAbort ? '✂️' : (isLive ? '🌐' : '🧪');
+        const epTag = ev.epoch && ev.epoch > 1 ? ` ep${ev.epoch}` : '';
+        const label = isAbort
+          ? `${icon} ${ev.task_id} ${ev.status}`
+          : `${icon} ${ev.task_id}${epTag}:${ev.tool_name} ${ev.elapsed_ms ? Math.round(ev.elapsed_ms) + 'ms' : ''}`;
+        ctx.font = 'bold 10.5px ui-monospace, -apple-system, sans-serif';
+        const tw = Math.min(200, ctx.measureText(label).width + 14);
+        const bx = Math.max(padL + 66, Math.min(W - padR - tw - 2, Math.max(x - 8, lastL3Right + 4)));
+        lastL3Right = bx + tw;
+        ctx.fillStyle = isAbort ? 'rgba(239,68,68,0.22)' : (isLive ? 'rgba(13,148,136,0.26)' : 'rgba(99,102,241,0.24)');
+        ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+        roundRectPath(ctx, bx, t3.top + 90, tw, 21, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isAbort ? '#fca5a5' : (isLive ? '#99f6e4' : '#c7d2fe');
+        ctx.fillText(truncText(ctx, label, tw - 10), bx + 7, t3.top + 104);
+        state.timelineHitboxes.push({
+          x: bx, y: t3.top + 90, w: tw, h: 21,
+          tip: `${icon} 工具执行 [${ev.mode || 'MOCK'}${ev.provider ? ' · ' + ev.provider : ''}] (@${(ev.t_ms/1000).toFixed(2)}s)\n任务: ${ev.task_id} (${ev.tool_name}) · status=${ev.status}${ev.elapsed_ms ? ' · ' + ev.elapsed_ms + 'ms' : ''}\n${ev.summary || ev.reason || ''}`,
+        });
+      });
+
+      if (toolExecEvs.length === 0) {
+        kvOnlyEvs.forEach(ev => {
+          const x = xOfFrameT(ev.t);
+          const isLiveKv = ev.exec_mode === 'LIVE_API';
+          const isMockKv = ev.exec_mode === 'MOCK';
+          const col = isLiveKv ? '#14b8a6' : (isMockKv ? '#818cf8' : '#06b6d4');
+          ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(x, t1.top); ctx.lineTo(x, t3.top + 96); ctx.stroke();
+          ctx.restore();
+          const tag = isLiveKv ? '🌐' : (isMockKv ? '🧪' : '💉');
+          const label = `${tag} ${ev.evKind} ${ev.task_id} +${ev.tokens}tok`;
+          ctx.font = 'bold 10.5px ui-monospace, -apple-system, sans-serif';
+          const tw = Math.min(230, ctx.measureText(label).width + 14);
+          const bx = Math.max(padL + 66, Math.min(W - padR - tw - 2, Math.max(x - 8, lastL3Right + 4)));
+          lastL3Right = bx + tw;
+          ctx.fillStyle = isLiveKv ? 'rgba(13,148,136,0.24)' : (isMockKv ? 'rgba(99,102,241,0.22)' : 'rgba(6, 182, 212, 0.22)');
+          ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+          roundRectPath(ctx, bx, t3.top + 96, tw, 23, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isLiveKv ? '#99f6e4' : (isMockKv ? '#c7d2fe' : '#a5f3fc');
+          ctx.fillText(truncText(ctx, label, tw - 10), bx + 7, t3.top + 111);
+          state.timelineHitboxes.push({
+            x: bx, y: t3.top + 96, w: tw, h: 23,
+            tip: `${tag} 流式 KV 灌注 [${ev.exec_mode || 'SYSTEM'}] (@${(ev.t_ms/1000).toFixed(2)}s · ${ev.inject_ms}ms · ${ev.method})\n+${ev.tokens} tokens → KV pos=${ev.kv_pos}/1024\n${ev.summary}`,
+          });
+        });
+      } else {
+        // Compact diamond KV markers directly aligned below tool spans so zero pills ever overflow
+        let lastKvX = -999;
+        kvOnlyEvs.forEach(ev => {
+          let x = xOfFrameT(ev.t);
+          if (x - lastKvX < 13) x = lastKvX + 13;
+          lastKvX = x;
+          const isRes = ev.evKind === 'TOOL_RES';
+          const col = isRes ? '#06b6d4' : '#38bdf8';
+          const cy = t3.top + 118;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(x, cy - 5); ctx.lineTo(x + 5, cy); ctx.lineTo(x, cy + 5); ctx.lineTo(x - 5, cy);
+          ctx.closePath(); ctx.fill();
+          if (isRes) {
+            ctx.font = 'bold 9.5px ui-monospace, Menlo, monospace';
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillText(`+${ev.tokens}t`, x + 7, cy + 3);
+          }
+          state.timelineHitboxes.push({
+            x: x - 7, y: cy - 7, w: isRes ? 42 : 14, h: 14,
+            tip: `💉 流式 KV 灌注 [${ev.evKind} · ${ev.task_id}] (@${(ev.t_ms/1000).toFixed(2)}s · ${ev.inject_ms}ms)\n+${ev.tokens} tokens → Row-0 KV=${ev.kv_pos}/1024\n${ev.summary}`,
+          });
+        });
+      }
+
+      // ---- TRACK 4: SYNCHRONIZED 6-CLASS ACTION PROBABILITIES + YIELD CURVE ----
+      const actTh = parseFloat($('thAct').value);
+      const yldTh = parseFloat($('thYld').value);
+      ctx.font = '9.5px ui-monospace, Menlo, monospace';
+      [0, 0.5, 1.0].forEach(v => {
+        const y = t4.top + 8 + (t4.h - 14) * (1 - v);
+        ctx.strokeStyle = 'rgba(30,41,59,0.85)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.fillText(`${Math.round(v*100)}%`, padL - 30, y + 3);
+      });
+      const yProb = p => t4.top + 8 + (t4.h - 14) * (1 - Math.max(0, Math.min(1, p)));
+      ctx.save(); ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath(); ctx.moveTo(padL, yProb(actTh)); ctx.lineTo(W - padR, yProb(actTh)); ctx.stroke();
+      ctx.strokeStyle = 'rgba(245,158,11,0.5)';
+      ctx.beginPath(); ctx.moveTo(padL, yProb(yldTh)); ctx.lineTo(W - padR, yProb(yldTh)); ctx.stroke();
+      ctx.restore();
+
+      ['HOLD', 'PREPARE', 'COMMIT', 'SUPERSEDE', 'CANCEL'].forEach(act => {
+        ctx.strokeStyle = ACT_COLORS[act]; ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        view.forEach((f, i) => {
+          const x = xOfIdx(i), y = yProb(f.act_probs[act] || 0);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+      ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      view.forEach((f, i) => {
+        const yp = f.yield_info ? f.yield_info.prob : f.yield_prob;
+        const x = xOfIdx(i), y = yProb(yp || 0);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke(); ctx.restore();
+
+      // ---- SELECTED PLAYHEAD CURSOR + TIMESTAMP BADGE ----
+      if (state.selectedIdx >= offset && state.selectedIdx < offset + n) {
+        const selF = fs[state.selectedIdx];
+        const x = xOfIdx(state.selectedIdx - offset);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x, rulerH); ctx.lineTo(x, H); ctx.stroke();
+        const tag = `${(selF.t_ms / 1000).toFixed(2)}s · #${selF.t}`;
+        ctx.font = 'bold 10px ui-monospace, Menlo, monospace';
+        const tw = ctx.measureText(tag).width + 12;
+        const tx = Math.max(padL, Math.min(W - padR - tw, x - tw / 2));
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, tx, 3, tw, 18, 4); ctx.fill();
+        ctx.fillStyle = '#0b0f17';
+        ctx.fillText(tag, tx + 6, 15);
+      }
+    }
+
+    function scrubTimelineFromEvent(e, seekAudio = false) {
+      if (!state.frames.length) return;
+      const rect = $('scopeCanvas').getBoundingClientRect();
+      const localX = e.clientX - rect.left;
+      const plotW = Math.max(1, rect.width - state.timelinePadL - state.timelinePadR);
+      const frac = Math.max(0, Math.min(1, (localX - state.timelinePadL) / plotW));
+      const idx = Math.max(0, Math.min(state.frames.length - 1, state.timelineViewOffset + Math.round(frac * Math.max(0, state.timelineViewLen - 1))));
+      state.selectedIdx = idx;
+      if ($('scrubberBox').style.display !== 'none') {
+        $('frameScrub').value = idx;
+        $('scrubLabel').textContent = `${idx} / ${state.frames.length - 1}`;
+      }
+      if (seekAudio) {
+        const targetSec = idx * 0.08;
+        if ($('replayAudio').src && !isNaN($('replayAudio').duration)) {
+          $('replayAudio').currentTime = Math.min($('replayAudio').duration, targetSec);
+        }
+        if ($('tlRunAudio').src && !isNaN($('tlRunAudio').duration)) {
+          $('tlRunAudio').currentTime = Math.min($('tlRunAudio').duration, targetSec);
+        }
+      }
+      inspectFrame(state.frames[idx]);
+      drawScope();
+    }
+
+    $('scopeCanvas').addEventListener('mousedown', e => { state.isDraggingTimeline = true; scrubTimelineFromEvent(e, true); });
+    window.addEventListener('mouseup', () => { state.isDraggingTimeline = false; });
+    $('scopeCanvas').addEventListener('mousemove', e => {
+      if (state.isDraggingTimeline) scrubTimelineFromEvent(e, true);
+      const rect = $('scopeCanvas').getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const hit = state.timelineHitboxes.find(b => mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h);
+      const tip = $('tlTooltip');
+      if (hit) {
+        tip.style.display = 'block';
+        tip.textContent = hit.tip;
+        tip.style.left = `${Math.min(window.innerWidth - 390, e.clientX + 14)}px`;
+        tip.style.top = `${Math.min(window.innerHeight - 120, e.clientY + 14)}px`;
+      } else {
+        tip.style.display = 'none';
+      }
+    });
+    $('scopeCanvas').addEventListener('mouseleave', () => { $('tlTooltip').style.display = 'none'; });
+    window.addEventListener('resize', () => drawScope());
+    $('btnTlMode').onclick = () => {
+      state.timelineFull = !state.timelineFull;
+      $('btnTlMode').textContent = state.timelineFull ? '视图：全程对齐' : '视图：滚动 12.8s';
+      drawScope();
+    };
+
+    // ---- TOP HERO OUTPUT CONSOLE UPDATERS ----
+    function resetHeroOutputs() {
+      $('heroReplyText').className = 'hero-reply-text muted';
+      $('heroReplyText').textContent = '等待语音输入…';
+      $('heroReplyMeta').textContent = '--';
+      $('heroVoiceState').className = 'pill';
+      $('heroVoiceState').textContent = '待机监听';
+      $('heroReplyAudio').removeAttribute('src');
+      $('heroActionHeadline').style.color = '#94a3b8';
+      $('heroActionHeadline').textContent = 'WAIT（等待指令）';
+      $('heroRow1Pill').className = 'pill';
+      $('heroRow1Pill').textContent = '未触发';
+      $('heroRow1Note').textContent = '尚无后台事务变更指令';
+      $('heroArgJson').style.display = 'none';
+      $('heroDispatchStream').innerHTML = '';
+      $('heroR1WorkerPill').className = 'pill';
+      $('heroR1WorkerPill').textContent = 'Row-1 待机';
+      $('heroArbiterPill').className = 'pill';
+      $('heroArbiterPill').textContent = '待判定';
+      $('heroArbiterHeadline').style.color = '#94a3b8';
+      $('heroArbiterHeadline').textContent = '⏸️ 任务表保持原状';
+      $('heroArbiterDetail').textContent = '所有 T0 / T1 / T2 操作均经确定性状态机与凭证校验后方可执行';
+    }
+
+    function updateHeroReply(replyObj, voiceStateText = null, voiceCls = 'ok') {
+      if (replyObj && replyObj.text) {
+        $('heroReplyText').className = 'hero-reply-text';
+        $('heroReplyText').textContent = replyObj.text;
+        $('heroReplyMeta').className = 'pill ok';
+        $('heroReplyMeta').textContent = `${replyObj.tokens_generated || 0} tok · ${replyObj.elapsed_ms || 0} ms`;
+        if (replyObj.reply_wav_b64) {
+          $('heroReplyAudio').src = `data:audio/wav;base64,${replyObj.reply_wav_b64}`;
+        }
+      }
+      if (voiceStateText) {
+        $('heroVoiceState').className = `pill ${voiceCls}`;
+        $('heroVoiceState').textContent = voiceStateText;
+      }
+    }
+
+    function updateHeroAction(action, target, toolName, row1Note, argDelta, row1BadgeText = null, row1BadgeCls = 'ok') {
+      const a = action || 'WAIT';
+      const col = ACT_COLORS[a] || '#94a3b8';
+      $('heroActionHeadline').style.color = col;
+      if (a === 'WAIT') {
+        $('heroActionHeadline').textContent = `WAIT（${ACT_ZH.WAIT}）`;
+      } else {
+        const suffix = target ? ` → ${target}${toolName ? ' · ' + toolName : ''}` : '';
+        $('heroActionHeadline').textContent = `${a}（${ACT_ZH[a] || a}）${suffix}`;
+      }
+      if (row1Note) $('heroRow1Note').textContent = row1Note;
+      if (row1BadgeText) {
+        $('heroRow1Pill').className = `pill ${row1BadgeCls}`;
+        $('heroRow1Pill').textContent = row1BadgeText;
+      }
+      if (argDelta && argDelta.raw_json) {
+        $('heroArgJson').style.display = 'block';
+        const srcTag = argDelta.source ? ` · ${argDelta.source}` : '';
+        $('heroArgJson').textContent = `JSON 增量参数: ${argDelta.raw_json}  (${argDelta.elapsed_ms}ms${srcTag})`;
+      } else if (argDelta === null) {
+        $('heroArgJson').style.display = 'none';
+      $('heroDispatchStream').innerHTML = '';
+      $('heroR1WorkerPill').className = 'pill';
+      $('heroR1WorkerPill').textContent = 'Row-1 待机';
+      }
+    }
+
+    function updateHeroArbiter(decision, tasksSnap, action, target) {
+      if (!decision) {
+        $('heroArbiterPill').className = 'pill';
+        $('heroArbiterPill').textContent = '无变更';
+        $('heroArbiterHeadline').style.color = '#94a3b8';
+        $('heroArbiterHeadline').textContent = '⏸️ 后台任务全部保留原状';
+      } else if (decision.accepted) {
+        $('heroArbiterPill').className = 'pill ok';
+        $('heroArbiterPill').textContent = `ACCEPTED · ${decision.reason}`;
+        $('heroArbiterHeadline').style.color = '#34d399';
+        $('heroArbiterHeadline').textContent = `✅ 仲裁放行：${action} → ${target || '-'}`;
+      } else {
+        $('heroArbiterPill').className = 'pill err';
+        $('heroArbiterPill').textContent = `REJECTED · ${decision.reason}`;
+        $('heroArbiterHeadline').style.color = '#f87171';
+        $('heroArbiterHeadline').textContent = `🚫 仲裁硬拦截（0 越权）：${action} → ${target || '-'}`;
+      }
+      if (Array.isArray(tasksSnap) && tasksSnap.length) {
+        $('heroArbiterDetail').textContent = tasksSnap.map(t => `${t.task_id}(${t.tool_name})=${t.stage}`).join('  |  ');
+      }
+    }
+
+    // ---- LIVE WEBSOCKET 80ms MICROPHONE STREAMING ----
+    function sendLiveConfig() {
+      if (!state.ws || state.ws.readyState !== 1) return;
+      state.ws.send(JSON.stringify({
+        type: 'config',
+        preset_id: state.curPreset ? state.curPreset.id : null,
+        free_mode: Boolean(state.curPreset && state.curPreset.free_mode),
+        auto_spawn_tools: true,
+        tasks: state.tasks,
+        lang: state.curPreset ? state.curPreset.lang : 'zh',
+        assistant_text: state.curPreset ? state.curPreset.assistant_speech : '',
+        trusted_credential: state.trustedCred,
+        speaking: state.speaking,
+        verify_mode: $('verifyMode').value,
+        auto_reply: $('chkAutoReply').checked,
+        auto_exec_tools: $('chkAutoExec').checked,
+        auto_announce_results: $('chkAutoAnnounce').checked,
+        auto_run_inflight: Boolean(state.curPreset && state.curPreset.auto_run_inflight && $('chkAutoExec').checked),
+        act_th: parseFloat($('thAct').value),
+        yld_th: parseFloat($('thYld').value),
+      }));
+    }
+
+    function sendClientEvent(name, detail, level = 'info') {
+      if (state.ws && state.ws.readyState === 1) {
+        try { state.ws.send(JSON.stringify({ type: 'client_event', name, detail, level })); } catch (_) {}
+      }
+    }
+
+    function setRunIdBadge(runId) {
+      if (!runId) return;
+      state.currentRunId = runId;
+      $('runIdPill').className = 'pill ok mono';
+      $('runIdPill').textContent = `📼 ${runId}`;
+    }
+
+    async function startLiveMic() {
+      if (!state.backend) return alert('请先点击顶部「连接 A100」');
+      if (state.viewingRecordedRun) {
+        state.viewingRecordedRun = null;
+        $('tlRunAudio').pause();
+        $('tlRunAudio').style.display = 'none';
+        if (state.curPreset) {
+          state.tasks = JSON.parse(JSON.stringify(state.curPreset.tasks));
+          renderTaskCards(state.tasks);
+          $('tasksJsonEdit').value = JSON.stringify(state.tasks, null, 2);
+        }
+      }
+      const wsUrl = state.backend.replace(/^http/, 'ws') + '/ws/stream';
+      state.frames = [];
+      state.timelineEvents = [];
+      state.timelineFull = false;
+      $('btnTlMode').textContent = '视图：滚动 12.8s';
+      state.selectedIdx = -1;
+      state.lastR1Event = null;
+      $('scrubberBox').style.display = 'none';
+      $('r1VerdictBadge').className = 'pill'; $('r1VerdictBadge').textContent = '待触发';
+
+      const ws = new WebSocket(wsUrl);
+      state.ws = ws;
+      ws.onopen = async () => {
+        sendLiveConfig();
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+          state.micStream = stream;
+          const actx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+          state.audioCtx = actx;
+          const src = actx.createMediaStreamSource(stream);
+          const proc = actx.createScriptProcessor(2048, 1, 1);
+          state.processor = proc;
+          let buf = new Float32Array(0);
+          const ratio = actx.sampleRate / 16000;
+          proc.onaudioprocess = ev => {
+            if (!state.micActive || ws.readyState !== 1) return;
+            const inp = ev.inputBuffer.getChannelData(0);
+            let resampled;
+            if (Math.abs(ratio - 1.0) < 0.01) {
+              resampled = new Float32Array(inp);
+            } else {
+              const outLen = Math.floor(inp.length / ratio);
+              resampled = new Float32Array(outLen);
+              for (let i = 0; i < outLen; i++) resampled[i] = inp[Math.floor(i * ratio)];
+            }
+            const merged = new Float32Array(buf.length + resampled.length);
+            merged.set(buf); merged.set(resampled, buf.length);
+            buf = merged;
+            while (buf.length >= 1280) {
+              const chunk = buf.slice(0, 1280);
+              buf = buf.slice(1280);
+              ws.send(chunk.buffer);
+            }
+          };
+          src.connect(proc);
+          proc.connect(actx.destination);
+          state.micActive = true;
+          $('btnMicStart').disabled = true;
+          $('btnMicStop').disabled = false;
+          $('btnSpeakToggle').disabled = false;
+          $('btnResetSess').disabled = false;
+          $('btnGenReply').disabled = false;
+          $('liveModePill').className = 'pill ok';
+          $('liveModePill').textContent = '🎙️ LISTEN 实时监听中';
+          resetHeroOutputs();
+          $('heroVoiceState').className = 'pill ok';
+          $('heroVoiceState').textContent = '🎙️ LISTEN 实时监听中';
+          addLog('🎙️ <b>已开启 80ms 实时麦克风流</b> → A100 BatchedThinker CUDA Graph', 'accept');
+          sendClientEvent('mic_started', { sampleRate: actx.sampleRate });
+        } catch (err) {
+          sendClientEvent('mic_error', { message: err.message }, 'error');
+          alert('无法打开麦克风：' + err.message);
+          stopLiveMic();
+        }
+      };
+
+      ws.onmessage = ev => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === 'run_started') {
+          setRunIdBadge(msg.run_id);
+        } else if (msg.type === 'session_ready') {
+          if (msg.run_id) setRunIdBadge(msg.run_id);
+          state.prefixText = msg.prefix_text || '';
+          state.kvInjectLog = [];
+          state.timelineEvents = [];
+          state.slotOrder = msg.slot_order || [];
+          $('prefillBadge').textContent = `[TASKS] ${msg.prefix_tokens} tok (${msg.prefill_ms}ms)`;
+          $('kvInjPill').className = 'pill';
+          $('kvInjPill').textContent = '0 事件 (+0 tok)';
+          renderTaskCards(msg.tasks);
+          addLog(`⚡ <b>[TASKS] KV 前缀预填完成</b>：${msg.prefix_tokens} tokens，耗时 ${msg.prefill_ms} ms`, '');
+        } else if (msg.type === 'kv_injected') {
+          state.kvInjectLog.push(msg);
+          state.timelineEvents.push({
+            kind: 'kv', t: msg.t_frame, t_ms: msg.t_ms,
+            evKind: msg.kind, task_id: msg.task_id, tokens: msg.tokens,
+            inject_ms: msg.inject_ms, method: msg.method, kv_pos: msg.total_kv_pos,
+            exec_mode: msg.exec_mode, provider: msg.provider, summary: msg.summary,
+          });
+          $('kvInjPill').className = 'pill ok';
+          $('kvInjPill').textContent = `${msg.total_injected_events} 事件 (+${msg.total_injected_tokens} tok)`;
+          $('kvPill').className = 'pill ok';
+          $('kvPill').textContent = `Row-0 KV: ${msg.total_kv_pos}/1024 · +${msg.total_injected_events} 灌注`;
+          if (msg.tasks_snapshot) {
+            state.tasks = msg.tasks_snapshot;
+            renderTaskCards(msg.tasks_snapshot, msg.task_id);
+          }
+          if (state.rawMode === 'kv_stream') showRawTab('kv_stream');
+          const mIcon = msg.exec_mode === 'LIVE_API' ? '🌐' : (msg.exec_mode === 'MOCK' ? '🧪' : '💉');
+          addLog(`${mIcon} <b>[流式 KV 灌注 #${msg.event_id} · ${msg.kind}]</b> <code>${msg.task_id}</code> +${msg.tokens} tok (${msg.inject_ms}ms · ${msg.method} · KV=${msg.total_kv_pos}/1024) → ${escHtml(msg.summary)}`, 'accept');
+          drawScope();
+        } else if (msg.type === 'tasks_spawned') {
+          if (msg.slot_order) state.slotOrder = msg.slot_order;
+          if (msg.tasks_snapshot) {
+            state.tasks = msg.tasks_snapshot;
+            const hi = (msg.spawned && msg.spawned[0] && msg.spawned[0].task_id) || (msg.updated && msg.updated[0] && msg.updated[0].task_id) || null;
+            renderTaskCards(msg.tasks_snapshot, hi);
+            $('tasksJsonEdit').value = JSON.stringify(msg.tasks_snapshot, null, 2);
+          }
+          const spList = msg.spawned || [];
+          const upList = msg.updated || [];
+          if (spList.length || upList.length) {
+            const tags = [
+              ...spList.map(x => `${x.task_id}:${x.tool_name}(${x.tier})`),
+              ...upList.map(x => `↻${x.task_id}:${x.tool_name}`),
+            ];
+            state.timelineEvents.push({
+              kind: 'arbiter', t: msg.t_frame, t_ms: msg.t_ms,
+              action: spList.length ? 'PREPARE' : 'SUPERSEDE',
+              target: tags.join(','), epoch: 1, accepted: true,
+              reason: `自动建单: ${msg.clause_text || ''}`, trigger_reason: 'OPEN_WORLD_SPAWN',
+            });
+            updateHeroAction('SPAWN', tags.join(' · '), '', `识别需求：「${msg.clause_text || ''}」 (${msg.elapsed_ms}ms)`, null, '✨ 自动建单', 'ok');
+            updateHeroArbiter({ accepted: true, reason: 'open_world_spawned' }, msg.tasks_snapshot, 'SPAWN', tags.join(','));
+            addLog(`✨ <b>[边听边建单 @${(msg.t_ms/1000).toFixed(1)}s · ${msg.elapsed_ms}ms]</b> 听懂：「${escHtml(msg.clause_text || '')}」 → <code>${escHtml(tags.join(' | '))}</code>`, 'upgrade');
+            drawScope();
+          } else if (msg.clause_text) {
+            addLog(`👂 <b>[子句理解 @${(msg.t_ms/1000).toFixed(1)}s]</b> 「${escHtml(msg.clause_text)}」（无新工具需创建）`, '');
+          }
+        } else if (msg.type === 'tool_exec_start') {
+          if (msg.tasks_snapshot) {
+            state.tasks = msg.tasks_snapshot;
+            renderTaskCards(msg.tasks_snapshot, msg.task_id);
+          }
+          const icon = msg.mode === 'LIVE_API' ? '🌐' : '🧪';
+          addLog(`${icon} <b>[后台工具启动 · ${msg.mode}]</b> <code>${msg.task_id}</code>(${msg.tool_name}, ep=${msg.epoch}) args=<code>${escHtml(JSON.stringify(msg.args || {}))}</code> (${msg.reason})`, '');
+        } else if (msg.type === 'tool_exec_done') {
+          state.timelineEvents.push({
+            kind: 'tool_exec', t_start: msg.start_frame, t: msg.t_frame, t_ms: msg.t_ms,
+            task_id: msg.task_id, tool_name: msg.tool_name, mode: msg.mode, provider: msg.provider,
+            elapsed_ms: msg.elapsed_ms, status: msg.ok ? 'DONE' : 'ERROR', summary: msg.summary,
+          });
+          if (msg.tasks_snapshot) {
+            state.tasks = msg.tasks_snapshot;
+            renderTaskCards(msg.tasks_snapshot, msg.task_id);
+          }
+          const icon = msg.mode === 'LIVE_API' ? '🌐' : '🧪';
+          addLog(`${icon} <b>[工具执行完成 · ${msg.mode}/${msg.provider}]</b> <code>${msg.task_id}</code>(${msg.tool_name}, ${msg.elapsed_ms}ms) → ${escHtml(msg.summary)}`, msg.ok ? 'upgrade' : 'reject');
+          drawScope();
+        } else if (msg.type === 'tool_exec_cancelled' || msg.type === 'tool_exec_dropped') {
+          state.timelineEvents.push({
+            kind: 'tool_exec', t_start: msg.start_frame ?? msg.t_frame, t: msg.t_frame, t_ms: msg.t_ms,
+            task_id: msg.task_id, tool_name: msg.tool_name || '', mode: msg.mode || 'MOCK',
+            status: msg.type === 'tool_exec_dropped' ? 'DROPPED' : 'CANCELED', reason: msg.reason,
+            summary: msg.summary || msg.reason,
+          });
+          if (msg.tasks_snapshot) {
+            state.tasks = msg.tasks_snapshot;
+            renderTaskCards(msg.tasks_snapshot, msg.task_id);
+          }
+          addLog(`✂️ <b>[纪元隔离拦截 · ${msg.type === 'tool_exec_dropped' ? 'STALE_DROPPED' : 'CANCELED'}]</b> <code>${msg.task_id}</code> (${escHtml(msg.reason || '')})`, 'veto');
+          drawScope();
+        } else if (msg.type === 'frame') {
+          state.frames.push(msg);
+          if (state.frames.length > 600) state.frames.shift();
+          state.selectedIdx = state.frames.length - 1;
+          if (msg.assistant_tok) {
+            $('assistantCaption').textContent = ($('assistantCaption').textContent + msg.assistant_tok).slice(-110);
+          }
+          if (msg.yield_info && msg.yield_info.fired_now) {
+            state.speaking = false;
+            $('assistantAudio').pause();
+            state.timelineEvents.push({ kind: 'yield', t: msg.t, t_ms: msg.t_ms, prob: msg.yield_info.prob });
+            $('liveModePill').className = 'pill warn';
+            $('liveModePill').textContent = '🤫 YIELDED（已闭嘴，任务保留）';
+            $('btnSpeakToggle').textContent = '🔊 让模型边说边被我插话 (TALKOVER)';
+            $('sumY').textContent = `闭嘴 @ ${msg.t_ms}ms`;
+            updateHeroReply(null, `🤫 已正交闭嘴 @ ${msg.t_ms}ms（后台保留）`, 'warn');
+            addLog(`🤫 <b>[YieldHead 正交闭嘴]</b> Frame #${msg.t} (${msg.t_ms}ms) · p=${(msg.yield_info.prob*100).toFixed(1)}% · 立刻停止播音，后台任务全部保留！`, 'veto');
+          }
+          if (msg.row1_event) {
+            state.lastR1Event = msg.row1_event;
+            const r1 = msg.row1_event;
+            const upgTxt = r1.r0_pred && r1.r0_pred.target !== r1.r1_clean_ear.top_ptr
+              ? `R1纠偏 ${r1.r0_pred.target}→${r1.r1_clean_ear.top_ptr}` : null;
+            state.timelineEvents.push({
+              kind: 'row1', t: r1.t_frame, t_ms: r1.t_frame * 80, verdict: r1.verdict, upgradeTxt: upgTxt,
+              detail: r1.r0_pred ? `R0=${r1.r0_pred.action}/${r1.r0_pred.target} → R1=${r1.r1_clean_ear.top_ptr} (${r1.verify_ms}ms)` : `R1=${r1.r1_clean_ear.top_ptr} (${r1.verify_ms}ms)`,
+            });
+            const cls = r1.verdict === 'VETOED' ? 'veto' : (r1.verdict === 'PTR_UPGRADED' || r1.verdict === 'SCOUT_RESCUED' ? 'upgrade' : 'accept');
+            $('r1VerdictBadge').className = `pill ${r1.verdict === 'VETOED' ? 'warn' : 'ok'}`;
+            $('r1VerdictBadge').textContent = `${r1.verdict} (${r1.verify_ms}ms)`;
+            addLog(`🧠 <b>[Row-1 清洁耳校验 ${r1.verdict}]</b> Frame #${r1.t_frame} · 耗时 ${r1.verify_ms}ms · ${r1.trigger_type}` +
+              (r1.r0_pred ? ` · R0=${r1.r0_pred.action}/${r1.r0_pred.target} → R1=${r1.r1_clean_ear.top_ptr}` : ` → R1=${r1.r1_clean_ear.top_ptr}`), cls);
+          }
+          if (msg.internals) {
+            const it = msg.internals;
+            if (it.kv_pos !== undefined) {
+              $('kvPill').textContent = `Row-0 KV: ${it.kv_pos}/${it.kv_max_len || 1024} · 灌注 ${it.kv_injected_events || 0} (+${it.kv_injected_tokens || 0} tok)`;
+            }
+            if (it.b2_active) {
+              $('heroR1WorkerPill').className = 'pill warn';
+              $('heroR1WorkerPill').textContent = `⚡ b=2 并行 ${it.r1_stage} (${it.r1_tokens} tok · 队列 ${it.r1_queue_len})`;
+            } else {
+              $('heroR1WorkerPill').className = 'pill ok';
+              $('heroR1WorkerPill').textContent = it.armed ? 'Row-1 就绪 · Armed' : 'Row-1 待机 · 本句已触发';
+            }
+          }
+          if (msg.arbiter_event) {
+            const a = msg.arbiter_event;
+            state.timelineEvents.push({
+              kind: 'arbiter', t: a.t_frame, t_ms: a.t_ms, action: a.action, target: a.target,
+              epoch: a.epoch, accepted: a.accepted, reason: a.reason, trigger_reason: a.trigger_reason,
+            });
+            renderTaskCards(a.tasks_snapshot, a.target);
+            $('sumDR').textContent = `${a.action}/${a.target || '-'} (ep=${a.epoch || 1})`;
+            const tObj = (a.tasks_snapshot || []).find(x => x.task_id === a.target);
+            const spanTxt = a.clause_span_ms ? ` · 子句 [${(a.clause_span_ms[0]/1000).toFixed(1)}s–${(a.clause_span_ms[1]/1000).toFixed(1)}s]` : '';
+            const r1Note = msg.row1_event
+              ? `Row-1 清洁耳校验: ${msg.row1_event.verdict} (${msg.row1_event.verify_ms}ms)${spanTxt}`
+              : `Frame #${a.t_frame} (${a.t_ms}ms) ${a.trigger_reason || '0-Token'} · ep=${a.epoch || 1}${spanTxt}${a.row1_queued ? ' → Row-1 后台异步抽参中（Row-0 零阻塞）' : ''}`;
+            updateHeroAction(a.action, a.target, tObj ? tObj.tool_name : '', r1Note, undefined, a.row1_queued ? 'b=2 后台抽参' : (msg.row1_event ? msg.row1_event.verdict : '0-Token'), 'ok');
+            updateHeroArbiter(a, a.tasks_snapshot, a.action, a.target);
+            addLog(`🛡️ <b>[TransactionArbiter ep=${a.epoch || 1}]</b> ${a.action} → <b>${a.target}</b> (${a.trigger_reason || '0-Token'}) · ${a.accepted ? '✅ ACCEPTED' : '🚫 REJECTED'} (<code>${a.reason}</code>)${spanTxt}`, a.accepted ? 'accept' : 'reject');
+          }
+          inspectFrame(msg);
+          drawScope();
+        } else if (msg.type === 'assistant_reply' && msg.reply) {
+          const rep = msg.reply;
+          const curF = state.frames.length ? state.frames[state.frames.length - 1] : { t: 0, t_ms: 0 };
+          state.timelineEvents.push({ kind: 'reply', t: curF.t, t_ms: curF.t_ms, text: rep.text, tokens: rep.tokens_generated });
+          updateHeroReply(rep, '💬 已生成真实回复（异步合成语音中，Row-0 持续监听）', 'ok');
+          $('assistantCaption').textContent = `PA-9B 真实回复：${rep.text}`;
+          addLog(`💬 <b>[PA-9B 9B 真实回复]</b> (${rep.tokens_generated} tok, ${rep.elapsed_ms}ms · b=2 零阻塞): ${rep.text}`, 'accept');
+          drawScope();
+        } else if (msg.type === 'assistant_reply_audio' && msg.reply_wav_b64) {
+          $('heroReplyAudio').src = `data:audio/wav;base64,${msg.reply_wav_b64}`;
+          if (state.micActive && state.ws && state.ws.readyState === 1) {
+            const au = $('assistantAudio');
+            au.loop = false;
+            au.src = `data:audio/wav;base64,${msg.reply_wav_b64}`;
+            state.speaking = true;
+            state.ws.send(JSON.stringify({ type: 'set_speaking', speaking: true }));
+            $('btnSpeakToggle').textContent = '⏹️ 停止模型说话 (切回 LISTEN)';
+            $('liveModePill').className = 'pill warn';
+            $('liveModePill').textContent = '🔊 TALKOVER（模型正在真实回答，直接插嘴！）';
+            updateHeroReply(null, '🔊 正在语音播报（可随时插嘴打断！）', 'warn');
+            au.onended = () => {
+              if (state.speaking && state.ws && state.ws.readyState === 1) {
+                state.speaking = false;
+                state.ws.send(JSON.stringify({ type: 'set_speaking', speaking: false }));
+                $('btnSpeakToggle').textContent = '🔊 让模型边说边被我插话 (TALKOVER)';
+                $('liveModePill').className = 'pill ok';
+                $('liveModePill').textContent = '🎙️ LISTEN 实时监听中';
+                updateHeroReply(null, '🎙️ 播报完毕 · 监听中', 'ok');
+              }
+            };
+            au.play().catch(() => {});
+          }
+        } else if (msg.type === 'arg_delta_event' && msg.arg_delta) {
+          const ad = msg.arg_delta;
+          const ch = msg.changed_fields || ad.parsed || {};
+          const chStr = JSON.stringify(ch);
+          const curF = state.frames.length ? state.frames[state.frames.length - 1] : { t: 0, t_ms: 0 };
+          state.timelineEvents.push({
+            kind: 'arg_delta', t: curF.t, t_ms: curF.t_ms,
+            t_start: msg.clause_span_ms ? Math.round(msg.clause_span_ms[0] / 80) : null,
+            raw_json: chStr, elapsed_ms: ad.elapsed_ms, epoch: msg.epoch,
+          });
+          $('argDeltaBanner').style.display = 'block';
+          $('argDeltaVal').textContent = `ep=${msg.epoch} ${ad.raw_json}  (${ad.elapsed_ms} ms, b=2 异步零阻塞)`;
+          $('heroArgJson').style.display = 'block';
+          $('heroArgJson').textContent = `⚡ 已合并下发 ep=${msg.epoch} (${ad.task_id}): ${chStr}  (${ad.elapsed_ms}ms · Row-0 0阻塞)`;
+          if (msg.tasks_snapshot) {
+            state.tasks = msg.tasks_snapshot;
+            renderTaskCards(msg.tasks_snapshot, ad.task_id, ch);
+            $('tasksJsonEdit').value = JSON.stringify(msg.tasks_snapshot, null, 2);
+            updateHeroArbiter({ accepted: true, reason: msg.dispatched ? 'incremental_dispatched' : 'draft_merged' }, msg.tasks_snapshot, ad.action, ad.task_id);
+          }
+          if (!msg.duplicate) {
+            const span = msg.clause_span_ms ? `[${(msg.clause_span_ms[0]/1000).toFixed(1)}-${(msg.clause_span_ms[1]/1000).toFixed(1)}s] ` : '';
+            const chip = document.createElement('span');
+            chip.className = 'pill ok';
+            chip.textContent = `⚡ ep=${msg.epoch} ${span}${chStr}`;
+            $('heroDispatchStream').appendChild(chip);
+          }
+          addLog(`🧩 <b>[b=2 异步增量下发 ep=${msg.epoch}]</b> ${ad.action} <b>${ad.task_id}</b>(${ad.tool_name}) → <code>${chStr}</code> (${ad.elapsed_ms}ms, dispatched=${msg.dispatched})`, 'upgrade');
+          drawScope();
+        } else if (msg.type === 'thresholds_updated') {
+          addLog(`🎚️ <b>[实时阈值已同步并落盘]</b> 动作=${msg.after.act_th} · 闭嘴=${msg.after.yld_th}`, '');
+        } else if (msg.type === 'error') {
+          addLog(`❌ <b>Server Error</b>: ${msg.error}`, 'reject');
+        }
+      };
+
+      ws.onclose = () => {
+        if (state.micActive) stopLiveMic();
+      };
+    }
+
+    function stopLiveMic() {
+      state.micActive = false;
+      state.speaking = false;
+      $('assistantAudio').pause();
+      if (state.processor) { try { state.processor.disconnect(); } catch (_) {} state.processor = null; }
+      if (state.audioCtx) { try { state.audioCtx.close(); } catch (_) {} state.audioCtx = null; }
+      if (state.micStream) { state.micStream.getTracks().forEach(t => t.stop()); state.micStream = null; }
+      if (state.ws) { try { state.ws.close(); } catch (_) {} state.ws = null; }
+      $('btnMicStart').disabled = false;
+      $('btnMicStop').disabled = true;
+      $('btnSpeakToggle').disabled = true;
+      $('btnResetSess').disabled = true;
+      $('btnGenReply').disabled = true;
+      $('liveModePill').className = 'pill';
+      $('liveModePill').textContent = '已停止';
+    }
+
+    async function toggleAssistantSpeaking() {
+      if (!state.ws || state.ws.readyState !== 1) return;
+      state.speaking = !state.speaking;
+      state.ws.send(JSON.stringify({ type: 'set_speaking', speaking: state.speaking }));
+      if (state.speaking) {
+        $('btnSpeakToggle').textContent = '⏹️ 停止模型说话 (切回 LISTEN)';
+        $('liveModePill').className = 'pill warn';
+        $('liveModePill').textContent = '🔊 TALKOVER（模型说话中，直接插嘴！）';
+        $('assistantCaption').textContent = '助手播报中：';
+        // Play real synthesized assistant audio out of Mac speakers so user truly talks over it!
+        if (state.curPreset) {
+          try {
+            const r = await fetch(`${state.backend}/api/tts`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: state.curPreset.assistant_speech, voice: state.curPreset.voice }),
+            });
+            if (r.ok && state.speaking) {
+              const d = await r.json();
+              const au = $('assistantAudio');
+              au.src = `data:audio/wav;base64,${d.wav_b64}`;
+              au.loop = true;
+              au.play().catch(() => {});
+            }
+          } catch (_) {}
+        }
+      } else {
+        $('assistantAudio').pause();
+        $('btnSpeakToggle').textContent = '🔊 让模型边说边被我插话 (TALKOVER)';
+        $('liveModePill').className = 'pill ok';
+        $('liveModePill').textContent = '🎙️ LISTEN 实时监听中';
+      }
+    }
+
+    // ---- REPLAY / UPLOAD / RECORD GLASS-BOX ANALYSIS ----
+    function loadReplayResult(res) {
+      if (res.run_id) setRunIdBadge(res.run_id);
+      state.frames = res.frames || [];
+      state.prefixText = res.prefix_text || '';
+      state.slotOrder = res.slot_order || [];
+      state.timelineFull = true;
+      $('btnTlMode').textContent = '视图：全程对齐';
+      state.timelineEvents = [];
+      const dr = res.summary.dual_row;
+      const traceFrames = new Set((dr.row1_traces || []).map(x => x.t_frame));
+      state.frames.forEach(f => { f._hasR1 = traceFrames.has(f.t); });
+
+      const s0 = res.summary.pure_0token;
+      const sl = res.summary.listen;
+      const sy = res.summary.yield;
+      // Populate synchronized multitrack timeline events from real A100 replay trace
+      if (sy.fired && sy.first_frame !== null) {
+        state.timelineEvents.push({ kind: 'yield', t: sy.first_frame, t_ms: sy.first_ms, prob: sy.max_prob });
+      }
+      if (dr.action && dr.action !== 'WAIT' && dr.trigger_frame !== null) {
+        const dec = dr.arbiter && dr.arbiter.decision;
+        state.timelineEvents.push({
+          kind: 'arbiter', t: dr.trigger_frame, t_ms: dr.trigger_ms,
+          action: dr.action, target: dr.target, epoch: 2,
+          accepted: dec ? dec.accepted : true, reason: dec ? dec.reason : 'triggered',
+        });
+      }
+      (dr.row1_traces || []).forEach(tr => {
+        const upg = tr.r0_top_ptr !== tr.r1_top_ptr ? `R1纠偏 ${tr.r0_top_ptr}→${tr.r1_top_ptr}` : null;
+        const verdict = dr.action === 'WAIT' ? 'VETOED' : (upg ? 'PTR_UPGRADED' : 'CONFIRMED');
+        state.timelineEvents.push({
+          kind: 'row1', t: tr.t_frame, t_ms: tr.t_ms, verdict, upgradeTxt: upg,
+          detail: `R0=${tr.r0_top_act}/${tr.r0_top_ptr}(${(tr.r0_top_p*100).toFixed(0)}%) → R1=${tr.r1_top_act}/${tr.r1_top_ptr}(${(tr.r1_top_p*100).toFixed(0)}%)`,
+        });
+      });
+      if (res.summary.arg_delta && res.summary.arg_delta.raw_json) {
+        const ad = res.summary.arg_delta;
+        const tf = dr.trigger_frame !== null ? dr.trigger_frame : Math.max(0, state.frames.length - 1);
+        state.timelineEvents.push({
+          kind: 'arg_delta', t: tf, t_ms: tf * 80, t_start: Math.max(0, tf - 10),
+          raw_json: ad.raw_json, elapsed_ms: ad.elapsed_ms, epoch: 2,
+        });
+      }
+      if (res.summary.model_reply && res.summary.model_reply.text) {
+        const mr = res.summary.model_reply;
+        const tf = Math.max(0, state.frames.length - 1);
+        state.timelineEvents.push({ kind: 'reply', t: tf, t_ms: tf * 80, text: mr.text, tokens: mr.tokens_generated });
+      }
+      if (Array.isArray(res.summary.tool_execs) && res.summary.tool_execs.length) {
+        const baseTf = dr.trigger_frame !== null ? dr.trigger_frame : Math.max(0, state.frames.length - 1);
+        res.summary.tool_execs.forEach((te, idx) => {
+          const tf = Math.min(Math.max(0, state.frames.length - 1), baseTf + idx * 2);
+          state.timelineEvents.push({
+            kind: 'tool_exec', t_start: Math.max(0, tf - 6), t: tf, t_ms: tf * 80,
+            task_id: te.task_id, tool_name: te.tool_name, mode: te.mode, provider: te.provider,
+            elapsed_ms: te.elapsed_ms, status: te.ok ? 'DONE' : 'ERROR', summary: te.summary,
+          });
+          const icon = te.mode === 'LIVE_API' ? '🌐' : '🧪';
+          addLog(`${icon} <b>[工具真实/模拟执行 · ${te.mode}/${te.provider}]</b> <code>${te.task_id}</code>(${te.tool_name}, ${te.elapsed_ms}ms) → ${escHtml(te.summary)}`, te.ok ? 'upgrade' : 'reject');
+        });
+      }
+
+      $('prefillBadge').textContent = `[TASKS] ${res.prefix_tokens} tok · 9B=${res.timing_ms.talkover_9b_pass_ms}ms`;
+      $('sum0T').textContent = `${s0.action}/${s0.target || '-'} ${s0.trigger_ms !== null ? '@'+s0.trigger_ms+'ms' : ''}`;
+      $('sumDR').textContent = `${dr.action}/${dr.target || '-'} ${dr.trigger_ms !== null ? '@'+dr.trigger_ms+'ms' : ''}`;
+      $('sumL').textContent = `${sl.action}/${sl.target || '-'}`;
+      $('sumY').textContent = sy.fired ? `闭嘴 @ ${sy.first_ms}ms (${(sy.max_prob*100).toFixed(0)}%)` : `保持说话 (${(sy.max_prob*100).toFixed(1)}%)`;
+
+      if (res.summary.arg_delta) {
+        const ad = res.summary.arg_delta;
+        $('argDeltaBanner').style.display = 'block';
+        $('argDeltaVal').textContent = `${ad.raw_json}  (${ad.elapsed_ms} ms, ${ad.tokens_generated} tok)`;
+      } else {
+        $('argDeltaBanner').style.display = 'none';
+      }
+
+      // Populate TOP HERO OUTPUT CONSOLE (crystal-clear human-readable outputs!)
+      const voiceLabel = sy.fired
+        ? `🤫 正交闭嘴 @ ${sy.first_ms}ms（p=${(sy.max_prob*100).toFixed(0)}%，后台任务保留）`
+        : `🔊 保持说话（未打断播报，max_p=${(sy.max_prob*100).toFixed(1)}%）`;
+      updateHeroReply(res.summary.model_reply || { text: '(本条未生成回复文本)', tokens_generated: 0, elapsed_ms: 0 }, voiceLabel, sy.fired ? 'warn' : 'ok');
+
+      const finalTasks = (dr.arbiter && dr.arbiter.final_tasks) ? dr.arbiter.final_tasks : state.tasks;
+      const tgtTask = finalTasks.find(t => t.task_id === dr.target);
+      let r1Note = dr.action === 'WAIT'
+        ? '未触发后台事务修改（所有任务安全保持原状）'
+        : `在 ${dr.trigger_ms}ms 触发 ${dr.action} → ${dr.target || '-'}`;
+      let r1Badge = dr.row1_calls ? `Row-1 校验 ${dr.row1_calls} 次` : '0-Token 直出';
+      let r1Cls = 'ok';
+      if (dr.row1_traces && dr.row1_traces.length) {
+        const lastTr = dr.row1_traces[dr.row1_traces.length - 1];
+        if (lastTr.r0_top_ptr !== lastTr.r1_top_ptr) {
+          r1Note = `Row-1 清洁耳自动纠偏：Row-0 误指 ${lastTr.r0_top_ptr} → 纠正为 ${lastTr.r1_top_ptr} (${(lastTr.r1_top_p*100).toFixed(1)}%)`;
+          r1Badge = 'PTR_UPGRADED';
+          r1Cls = 'ok';
+        } else if (dr.action === 'WAIT') {
+          r1Note = `Row-1 清洁耳否决了 Row-0 的误报（${lastTr.r0_top_act}/${lastTr.r0_top_ptr} → VETOED 为 WAIT）`;
+          r1Badge = 'VETOED';
+          r1Cls = 'warn';
+        } else {
+          r1Note = `Row-1 清洁耳确认：${lastTr.r1_top_act} → ${lastTr.r1_top_ptr}（置信度 ${(lastTr.r1_top_p*100).toFixed(1)}%）`;
+          r1Badge = 'CONFIRMED';
+        }
+      }
+      updateHeroAction(dr.action, dr.target, tgtTask ? tgtTask.tool_name : '', r1Note, res.summary.arg_delta || null, r1Badge, r1Cls);
+      updateHeroArbiter(dr.arbiter ? dr.arbiter.decision : null, finalTasks, dr.action, dr.target);
+
+      if (res.summary.model_reply && res.summary.model_reply.text) {
+        const mr = res.summary.model_reply;
+        addLog(`💬 <b>[PA-9B 9B 真实回复]</b> (${mr.tokens_generated} tok, ${mr.elapsed_ms}ms): ${mr.text}`, 'accept');
+      }
+
+      if (dr.arbiter && dr.arbiter.final_tasks) {
+        renderTaskCards(dr.arbiter.final_tasks, dr.target);
+      }
+
+      // Populate audio + scrubber
+      if (res.wav_b64) {
+        const au = $('replayAudio');
+        au.src = `data:audio/wav;base64,${res.wav_b64}`;
+        au.ontimeupdate = () => {
+          const fi = Math.min(state.frames.length - 1, Math.floor(au.currentTime / 0.08));
+          if (fi >= 0 && fi !== state.selectedIdx) {
+            state.selectedIdx = fi;
+            $('frameScrub').value = fi;
+            $('scrubLabel').textContent = `${fi} / ${state.frames.length - 1}`;
+            inspectFrame(state.frames[fi]);
+            drawScope();
+          }
+        };
+      }
+
+      $('scrubberBox').style.display = 'flex';
+      $('frameScrub').max = Math.max(0, state.frames.length - 1);
+      const focusF = dr.trigger_frame !== null ? dr.trigger_frame : (s0.trigger_frame !== null ? s0.trigger_frame : Math.max(0, state.frames.length - 1));
+      state.selectedIdx = focusF;
+      $('frameScrub').value = focusF;
+      $('scrubLabel').textContent = `${focusF} / ${state.frames.length - 1}`;
+
+      // Audit logs
+      if (dr.row1_traces && dr.row1_traces.length) {
+        dr.row1_traces.forEach(tr => {
+          const upg = tr.r0_top_ptr !== tr.r1_top_ptr;
+          addLog(`🧠 <b>[Row-1 清洁耳 Frame #${tr.t_frame} (${tr.t_ms}ms)]</b> R0=${tr.r0_top_act}/${tr.r0_top_ptr}(${(tr.r0_top_p*100).toFixed(0)}%) → R1=${tr.r1_top_act}/<b>${tr.r1_top_ptr}</b>(${(tr.r1_top_p*100).toFixed(0)}%)`, upg ? 'upgrade' : 'accept');
+        });
+        $('r1VerdictBadge').className = 'pill ok';
+        $('r1VerdictBadge').textContent = `校验 ${dr.row1_calls} 次`;
+      } else {
+        $('r1VerdictBadge').className = 'pill';
+        $('r1VerdictBadge').textContent = '0 次调用';
+      }
+      if (dr.arbiter && dr.arbiter.decision) {
+        const dec = dr.arbiter.decision;
+        addLog(`🛡️ <b>[Dual-Row Arbiter]</b> ${dr.action} → <b>${dr.target}</b> · ${dec.accepted ? '✅ ACCEPTED' : '🚫 REJECTED'} (<code>${dec.reason}</code>, dispatched=${dec.dispatched})`, dec.accepted ? 'accept' : 'reject');
+      } else {
+        addLog(`✅ <b>[Dual-Row 结果]</b> WAIT（无事务修改） · Yield=${sy.fired ? '已闭嘴' : '未闭嘴'}`, 'accept');
+      }
+
+      inspectFrame(state.frames[focusF]);
+      drawScope();
+    }
+
+    async function runPresetReplay() {
+      if (!state.backend || !state.curPreset) return alert('请先连接 A100！');
+      $('btnPresetReplay').disabled = true;
+      $('btnPresetReplay').textContent = '⏳ A100 合成并剖析中…';
+      try {
+        const r = await fetch(`${state.backend}/api/preset_replay`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            preset_id: state.curPreset.id,
+            tasks: state.tasks,
+            trusted_credential: state.trustedCred,
+            prefix_text: $('repPrefix').value,
+            suffix_text: $('repSuffix').value,
+            act_th: parseFloat($('thAct').value),
+            yld_th: parseFloat($('thYld').value),
+          }),
+        });
+        if (!r.ok) throw new Error(await r.text());
+        const res = await r.json();
+        loadReplayResult(res);
+      } catch (e) {
+        alert('回放失败：' + e.message);
+      } finally {
+        $('btnPresetReplay').disabled = false;
+        $('btnPresetReplay').textContent = '▶️ 一键合成音频并逐帧透明剖析 (A100)';
+      }
+    }
+
+    async function uploadWavBlob(blob, filename = 'recording.webm') {
+      if (!state.backend) return alert('请先连接 A100！');
+      const fd = new FormData();
+      fd.append('file', blob, filename);
+      fd.append('tasks_json', JSON.stringify(state.tasks));
+      fd.append('lang', state.curPreset ? state.curPreset.lang : 'zh');
+      fd.append('assistant_text', state.curPreset ? state.curPreset.assistant_speech : '');
+      fd.append('sp_start_s', '0.16');
+      fd.append('trusted_cred_json', state.trustedCred ? JSON.stringify(state.trustedCred) : '');
+      fd.append('act_th', $('thAct').value);
+      fd.append('yld_th', $('thYld').value);
+      const r = await fetch(`${state.backend}/api/eval_wav`, { method: 'POST', body: fd });
+      if (!r.ok) throw new Error(await r.text());
+      loadReplayResult(await r.json());
+    }
+
+    // ---- RECORDED REAL-VOICE RUN HISTORY & TIMELINE PLAYBACK ----
+    function populateRunHistory(runs) {
+      state.recordedRuns = runs || [];
+      const sel = $('runHistorySelect');
+      if (!state.recordedRuns.length) {
+        sel.innerHTML = '<option value="">暂无落盘实测记录</option>';
+        return;
+      }
+      sel.innerHTML = state.recordedRuns.map(r => {
+        const frames = r.audio?.total_frames || 0;
+        const sec = r.audio?.audio_seconds || +(frames * 0.08).toFixed(1);
+        const sp = r.counts?.tasks_spawned || 0;
+        const tools = r.counts?.tool_exec_done || 0;
+        const rep = r.counts?.assistant_replies || 0;
+        const shortId = r.run_id.slice(-6);
+        const ts = r.run_id.slice(9, 15).replace(/(\d{2})(\d{2})(\d{2})/, '$1:$2:$3');
+        return `<option value="${escHtml(r.run_id)}">📜 ${ts} [${shortId}] · ${sec}s · ${sp}单/${tools}工具/${rep}回复</option>`;
+      }).join('');
+    }
+
+    async function loadRecordedRun(runId) {
+      if (!state.backend || !runId) return;
+      $('btnLoadRun').disabled = true;
+      $('btnLoadRun').textContent = '⏳ 加载中…';
+      try {
+        const r = await fetch(`${state.backend}/api/runs/${encodeURIComponent(runId)}?include_frames=1`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        const sum = data.summary || {};
+        const events = data.events || [];
+        const frames = data.frames || [];
+        if (!frames.length) throw new Error('该次记录不含逐帧遥测');
+
+        state.viewingRecordedRun = data.run_id;
+        setRunIdBadge(data.run_id);
+        state.frames = frames;
+        state.timelineEvents = [];
+        state.kvInjectLog = [];
+        state.timelineFull = true;
+        $('btnTlMode').textContent = '视图：全程对齐';
+        $('auditLog').innerHTML = '';
+
+        const triggerFrames = new Set();
+        let lastReply = null;
+        let lastKvEvent = null;
+        const spawnChips = [];
+        let firstTriggerFrame = null;
+
+        events.forEach(ev => {
+          const et = ev.event;
+          const d = ev.data || {};
+          const tf = ev.t_frame ?? d.t_frame ?? 0;
+          const tms = d.t_ms ?? Math.round(tf * 80);
+
+          if (et === 'tasks_spawned') {
+            const spList = d.spawned || [];
+            const upList = d.updated || [];
+            if (spList.length || upList.length) {
+              triggerFrames.add(tf);
+              if (firstTriggerFrame === null) firstTriggerFrame = tf;
+              const tags = [
+                ...spList.map(x => `${x.task_id}:${x.tool_name}`),
+                ...upList.map(x => `↻${x.task_id}:${x.tool_name}`),
+              ];
+              const act = spList.length ? 'SPAWN' : 'UPDATE';
+              const ep = (upList[0]?.epoch || spList[0]?.epoch || 1);
+              state.timelineEvents.push({
+                kind: 'arbiter', t: tf, t_ms: tms, action: act, target: tags.join(','),
+                epoch: ep, accepted: true, reason: d.clause_text || 'open_world_spawn',
+                trigger_reason: 'OPEN_WORLD_SPAWN',
+              });
+              const argPayload = spList.length ? (spList[0].args || {}) : (upList[0].diff || upList[0].args || {});
+              const rawJson = JSON.stringify(argPayload);
+              state.timelineEvents.push({
+                kind: 'arg_delta', t: tf, t_ms: tms,
+                t_start: Array.isArray(d.span_ms) ? Math.round(d.span_ms[0] / 80) : Math.max(0, tf - 18),
+                raw_json: rawJson, elapsed_ms: d.elapsed_ms ? Math.round(d.elapsed_ms) : null, epoch: ep,
+              });
+              spawnChips.push(`@${(tms/1000).toFixed(1)}s ${tags.join(',')} ${rawJson}`);
+              addLog(`✨ <b>[实测回放 · 边听边建单 @${(tms/1000).toFixed(2)}s]</b> <code>${escHtml(tags.join(' | '))}</code> → <code>${escHtml(rawJson)}</code> (${Math.round(d.elapsed_ms || 0)}ms)`, 'upgrade');
+            } else if (d.clause_text) {
+              addLog(`👂 <b>[子句去重 @${(tms/1000).toFixed(2)}s]</b> 无需新建工单（0 误触）`, '');
+            }
+          } else if (et === 'tool_exec_done' || et === 'tool_exec_cancelled' || et === 'tool_exec_dropped') {
+            const st = et === 'tool_exec_done' ? (d.ok ? 'DONE' : 'ERROR') : (et === 'tool_exec_dropped' ? 'DROPPED' : 'CANCELED');
+            state.timelineEvents.push({
+              kind: 'tool_exec', t_start: d.start_frame ?? tf, t: tf, t_ms: tms,
+              task_id: d.task_id, tool_name: d.tool_name || '', mode: d.mode || 'MOCK',
+              provider: d.provider || '', elapsed_ms: d.elapsed_ms, epoch: d.epoch || 1,
+              status: st, summary: d.summary || d.reason || '',
+            });
+            const icon = d.mode === 'LIVE_API' ? '🌐' : '🧪';
+            addLog(`${icon} <b>[工具完成 · ${d.mode}/${d.provider || ''}]</b> <code>${d.task_id}</code>(${d.tool_name}, ep=${d.epoch || 1}, ${d.elapsed_ms}ms) → ${escHtml(d.summary || '')}`, d.ok ? 'accept' : 'reject');
+          } else if (et === 'kv_injected') {
+            state.kvInjectLog.push(d);
+            lastKvEvent = d;
+            state.timelineEvents.push({
+              kind: 'kv', t: tf, t_ms: tms, evKind: d.kind, task_id: d.task_id,
+              tokens: d.tokens, inject_ms: d.inject_ms, method: d.method,
+              kv_pos: d.total_kv_pos, exec_mode: d.exec_mode, provider: d.provider, summary: d.summary,
+            });
+          } else if (et === 'yield_fired') {
+            state.timelineEvents.push({ kind: 'yield', t: tf, t_ms: tms, prob: d.prob || 0 });
+          } else if (et === 'row1_clean_ear') {
+            triggerFrames.add(tf);
+            state.timelineEvents.push({
+              kind: 'row1', t: tf, t_ms: tms, verdict: d.verdict || 'CHECKED',
+              detail: JSON.stringify(d.r1_clean_ear || {}),
+            });
+          } else if (et === 'arbiter_decision') {
+            triggerFrames.add(tf);
+            if (firstTriggerFrame === null) firstTriggerFrame = tf;
+            state.timelineEvents.push({
+              kind: 'arbiter', t: tf, t_ms: tms, action: d.action, target: d.target,
+              epoch: d.epoch, accepted: d.accepted, reason: d.reason, trigger_reason: d.trigger_reason,
+            });
+          } else if (et === 'assistant_reply') {
+            const rep = d.reply || d;
+            if (rep && rep.text) {
+              lastReply = rep;
+              state.timelineEvents.push({
+                kind: 'reply', t: tf, t_ms: tms, text: rep.text,
+                tokens: rep.tokens_generated || rep.tokens || 0,
+              });
+              addLog(`💬 <b>[PA-9B 9B 汇总播报 @${(tms/1000).toFixed(2)}s]</b> (${rep.tokens_generated || 0} tok, ${Math.round(rep.elapsed_ms || 0)}ms): ${escHtml(rep.text)}`, 'accept');
+            }
+          }
+        });
+
+        state.frames.forEach(f => { f._hasR1 = triggerFrames.has(f.t); });
+
+        // Update tasks panel (display snapshot cleanly without mutating preset defaults)
+        const latestTasks = sum.latest_tasks || [];
+        renderTaskCards(latestTasks);
+        $('tasksJsonEdit').value = JSON.stringify(latestTasks, null, 2);
+
+        // Update Hero cards + summary counters
+        if (lastReply) {
+          updateHeroReply(lastReply, `📼 实测落盘回放 · ${sum.audio?.audio_seconds || (frames.length*0.08).toFixed(1)}s`, 'ok');
+        } else {
+          resetHeroOutputs();
+        }
+        const taskTags = latestTasks.map(t => `${t.task_id}:${t.tool_name}`).join(' · ');
+        updateHeroAction(
+          latestTasks.length ? 'SPAWN' : 'WAIT',
+          taskTags || '-',
+          '',
+          `实测回放 ${data.run_id}：边听边自动建单 ${sum.counts?.tasks_spawned || 0} 次 · 并发执行工具 ${sum.counts?.tool_exec_done || 0} 次 · KV 流式灌注 ${sum.counts?.kv_injected || 0} 次 (+${sum.counts?.kv_injected_tokens || 0} tok)`,
+          null,
+          `p50=${sum.latency_ms?.total_p50 || '--'}ms`,
+          'ok'
+        );
+        $('heroDispatchStream').innerHTML = spawnChips.map(c => `<span class="pill ok">${escHtml(c)}</span>`).join('');
+        updateHeroArbiter(
+          { accepted: true, reason: `open_world_${latestTasks.length}_tasks_completed` },
+          latestTasks,
+          'SPAWN',
+          taskTags || '-'
+        );
+
+        $('sum0T').textContent = `p50=${sum.latency_ms?.total_p50 || '--'}ms`;
+        $('sumDR').textContent = `${latestTasks.length} 工单 / ${sum.counts?.tool_exec_done || 0} 工具`;
+        $('sumL').textContent = `${frames.length} 帧 (${(frames.length * 0.08).toFixed(1)}s)`;
+        $('sumY').textContent = sum.counts?.yield_fired ? `闭嘴 ${sum.counts.yield_fired} 次` : `全程连贯监听`;
+        if (lastKvEvent) {
+          $('kvInjPill').className = 'pill ok';
+          $('kvInjPill').textContent = `${lastKvEvent.total_injected_events} 事件 (+${lastKvEvent.total_injected_tokens} tok)`;
+          $('kvPill').className = 'pill ok';
+          $('kvPill').textContent = `Row-0 KV: ${lastKvEvent.total_kv_pos}/1024 · +${lastKvEvent.total_injected_events} 灌注`;
+        }
+        $('prefillBadge').textContent = `实测 ${data.run_id.slice(-6)} · Drive=${sum.drive_mirror?.synced ? '✅' : '⏳'}`;
+
+        // Bind real recorded user audio to timeline scrubber!
+        const tlAu = $('tlRunAudio');
+        const repAu = $('replayAudio');
+        if (data.has_audio_wav) {
+          const audioUrl = `${state.backend}/api/runs/${encodeURIComponent(data.run_id)}/audio.wav`;
+          tlAu.src = audioUrl;
+          tlAu.style.display = 'block';
+          repAu.src = audioUrl;
+          const syncPlayhead = au => () => {
+            const fi = Math.min(state.frames.length - 1, Math.floor(au.currentTime / 0.08));
+            if (fi >= 0 && fi !== state.selectedIdx) {
+              state.selectedIdx = fi;
+              $('frameScrub').value = fi;
+              $('scrubLabel').textContent = `${fi} / ${state.frames.length - 1}`;
+              inspectFrame(state.frames[fi]);
+              drawScope();
+            }
+          };
+          tlAu.ontimeupdate = syncPlayhead(tlAu);
+          repAu.ontimeupdate = syncPlayhead(repAu);
+        } else {
+          tlAu.style.display = 'none';
+          tlAu.removeAttribute('src');
+        }
+
+        $('scrubberBox').style.display = 'flex';
+        $('frameScrub').max = Math.max(0, frames.length - 1);
+        const focusF = firstTriggerFrame !== null ? firstTriggerFrame : Math.max(0, frames.length - 1);
+        state.selectedIdx = focusF;
+        $('frameScrub').value = focusF;
+        $('scrubLabel').textContent = `${focusF} / ${frames.length - 1}`;
+        inspectFrame(frames[focusF]);
+        drawScope();
+      } catch (e) {
+        addLog(`❌ 加载落盘实测失败 (${escHtml(runId)}): ${escHtml(e.message)}`, 'reject');
+      } finally {
+        $('btnLoadRun').disabled = false;
+        $('btnLoadRun').textContent = '▶ 加载实测';
+      }
+    }
+
+    // ---- EVENT WIRING ----
+    $('btnConnect').onclick = connectBackend;
+    $('btnLoadRun').onclick = () => { const rid = $('runHistorySelect').value; if (rid) loadRecordedRun(rid); };
+    $('runHistorySelect').onchange = e => { if (e.target.value) loadRecordedRun(e.target.value); };
+    $('presetSelect').onchange = e => applyPreset(e.target.value);
+    $('verifyMode').onchange = e => {
+      if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify({ type: 'set_verify_mode', verify_mode: e.target.value }));
+    };
+    $('thAct').oninput = e => { $('thActVal').textContent = Number(e.target.value).toFixed(2); drawScope(); };
+    $('thYld').oninput = e => { $('thYldVal').textContent = Number(e.target.value).toFixed(2); drawScope(); };
+    $('thAct').onchange = e => {
+      if (state.ws && state.ws.readyState === 1) {
+        state.ws.send(JSON.stringify({ type: 'set_thresholds', act_th: parseFloat(e.target.value) }));
+      }
+    };
+    $('thYld').onchange = e => {
+      if (state.ws && state.ws.readyState === 1) {
+        state.ws.send(JSON.stringify({ type: 'set_thresholds', yld_th: parseFloat(e.target.value) }));
+      }
+    };
+    $('btnExportRun').onclick = () => {
+      if (!state.backend) return alert('请先连接 A100！');
+      const rid = state.currentRunId || 'latest';
+      window.open(`${state.backend}/api/runs/${encodeURIComponent(rid)}?include_frames=1`, '_blank');
+    };
+    $('frameScrub').oninput = e => {
+      const idx = parseInt(e.target.value, 10);
+      state.selectedIdx = idx;
+      $('scrubLabel').textContent = `${idx} / ${state.frames.length - 1}`;
+      inspectFrame(state.frames[idx]);
+      drawScope();
+    };
+    $('btnApplyTasks').onclick = () => {
+      try {
+        state.tasks = JSON.parse($('tasksJsonEdit').value);
+        renderTaskCards(state.tasks);
+        if (state.ws && state.ws.readyState === 1) sendLiveConfig();
+        addLog(`🔄 已热更新任务表（共 ${state.tasks.length} 个槽位）`, '');
+      } catch (e) { alert('JSON 格式错误：' + e.message); }
+    };
+    $('btnMicStart').onclick = startLiveMic;
+    $('btnMicStop').onclick = stopLiveMic;
+    $('btnSpeakToggle').onclick = toggleAssistantSpeaking;
+    $('btnResetSess').onclick = () => { state.frames = []; state.lastR1Event = null; state.kvInjectLog = []; state.timelineEvents = []; resetHeroOutputs(); sendLiveConfig(); drawScope(); };
+    $('btnInjectKv').onclick = () => {
+      const tid = $('injTaskId').value.trim();
+      const txt = $('injResultTxt').value.trim();
+      if (!txt) return;
+      const t = state.tasks.find(x => x.task_id === tid);
+      sendInjectResult(tid, t ? t.tool_name : 'external_query', txt);
+    };
+    $('btnGenReply').onclick = () => {
+      if (state.ws && state.ws.readyState === 1) {
+        $('heroReplyText').className = 'hero-reply-text muted';
+        $('heroReplyText').textContent = '⏳ A100 PA-9B 9B 正在生成语音回复…';
+        state.ws.send(JSON.stringify({ type: 'generate_reply' }));
+      }
+    };
+    $('chkAutoReply').onchange = e => {
+      if (state.ws && state.ws.readyState === 1) {
+        state.ws.send(JSON.stringify({ type: 'set_auto_reply', auto_reply: e.target.checked }));
+      }
+    };
+    $('chkAutoExec').onchange = e => {
+      if (state.ws && state.ws.readyState === 1) {
+        state.ws.send(JSON.stringify({ type: 'set_auto_exec', auto_exec_tools: e.target.checked }));
+      }
+    };
+    $('chkAutoAnnounce').onchange = e => {
+      if (state.ws && state.ws.readyState === 1) {
+        state.ws.send(JSON.stringify({ type: 'set_auto_exec', auto_announce_results: e.target.checked }));
+      }
+    };
+    $('btnRunAllQueries').onclick = async () => {
+      if (state.ws && state.ws.readyState === 1) {
+        state.ws.send(JSON.stringify({ type: 'run_all_queries', announce: $('chkAutoAnnounce').checked }));
+        return;
+      }
+      const qTasks = state.tasks.filter(t => t.tier === 'T0' && t.stage !== 'CANCELED');
+      if (!qTasks.length) return alert('当前任务表中没有 T0 查询类工具！可切到预设 #8（查天气+搜信息）试试。');
+      await Promise.all(qTasks.map(t => {
+        const tn = String(t.tool_name || '').toLowerCase();
+        const k = tn === 'check_weather' ? 'weather' : ((tn === 'web_search' || tn === 'search_web' || tn === 'search_info') ? 'search' : 'generic');
+        return window.runTaskTool(t.task_id, k);
+      }));
+    };
+    $('btnPresetReplay').onclick = runPresetReplay;
+    $('btnClearLogs').onclick = () => { $('auditLog').innerHTML = ''; };
+
+    $('fileWav').onchange = async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try { await uploadWavBlob(f, f.name); } catch (err) { alert('解析失败：' + err.message); }
+      e.target.value = '';
+    };
+
+    $('btnRecClip').onclick = async () => {
+      if (!state.isRecording) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.recChunks = [];
+        const mr = new MediaRecorder(stream);
+        state.recorder = mr;
+        mr.ondataavailable = ev => { if (ev.data.size) state.recChunks.push(ev.data); };
+        mr.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(state.recChunks, { type: 'audio/webm' });
+          $('btnRecClip').textContent = '⏳ 上传 A100 剖析中…';
+          try { await uploadWavBlob(blob, 'mic_clip.webm'); } catch (e) { alert(e.message); }
+          $('btnRecClip').textContent = '🎙️ 录一段真人语音剖析';
+        };
+        mr.start();
+        state.isRecording = true;
+        $('btnRecClip').textContent = '⏹️ 停止录音并立刻送 A100 剖析';
+      } else {
+        state.isRecording = false;
+        state.recorder.stop();
+      }
+    };
+
+    $('btnRunArg').onclick = async () => {
+      if (!state.backend) return alert('请先连接 A100！');
+      $('argResult').textContent = 'A100 推理中…';
+      try {
+        const r = await fetch(`${state.backend}/api/arg_delta`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_text: $('argUserText').value,
+            action: 'SUPERSEDE',
+            task_id: $('argTaskId').value.trim(),
+            tool_name: $('argTool').value.trim(),
+            fields: $('argFields').value.split(',').map(s => s.trim()).filter(Boolean),
+          }),
+        });
+        $('argResult').textContent = JSON.stringify(await r.json(), null, 2);
+      } catch (e) { $('argResult').textContent = 'Error: ' + e.message; }
+    };
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['live', 'replay', 'arg'].forEach(m => {
+          $(`pane-${m}`).style.display = (m === btn.dataset.mode) ? 'block' : 'none';
+        });
+      };
+    });
+
+    boot();
+  </script>
+</body>
+</html>

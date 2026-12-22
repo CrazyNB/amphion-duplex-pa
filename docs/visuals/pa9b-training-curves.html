@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pt-dot { cursor: pointer; transition: r 0.15s ease; }
+    .pt-dot:hover { r: 6.5; }
+  </style>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --content: #0f1522;
+      --card: #131b2b;
+      --sidebar: #111827;
+      --border: #263248;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #14b8a6;
+      --chart-3: #a855f7;
+      --chart-4: #06b6d4;
+      --chart-5: #f59e0b;
+      --chart-6: #ec4899;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --content: #ffffff;
+        --card: #ffffff;
+        --sidebar: #f1f5f9;
+        --border: #cbd5e1;
+        --card-border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+        --chart-1: #2563eb;
+        --chart-2: #0d9488;
+        --chart-3: #7c3aed;
+        --chart-4: #0891b2;
+        --chart-5: #d97706;
+        --chart-6: #db2777;
+      }
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+  </style>
+  <script>
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.classList.add('light');
+    }
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0 max-w-4xl mx-auto">
+  <div class="py-2 space-y-2.5 min-w-0">
+
+    <!-- Compact single control bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div id="tabs" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap min-w-0">
+        <button data-view="ood" data-active="true" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--foreground)] cursor-pointer">🎯 盲考 M4 (v3→v4.2)</button>
+        <button data-view="acc" data-active="false" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">📈 M2 边说打断跃升</button>
+        <button data-view="loss" data-active="false" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">📉 Loss 破壁 (ptr)</button>
+        <button data-view="kv" data-active="false" class="tab-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">⚡ KV + 清洁耳实测</button>
+      </div>
+      <span id="hoverReadout" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">悬停查看精确实测值</span>
+    </div>
+
+    <!-- Legend strip -->
+    <div id="legend" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]"></div>
+
+    <!-- Main SVG Chart -->
+    <div class="w-full overflow-x-auto">
+      <svg id="chart" viewBox="0 0 760 272" class="w-full min-w-[540px] h-auto block select-none"></svg>
+    </div>
+
+    <!-- Bottom concise caption -->
+    <div id="caption" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+
+  </div>
+
+  <script>
+    const OOD_DATA = {
+      groups: [
+        { label: '72测边说打断\n全场景总分', v3: 43.1, v41: 43.1, v42_0t: 48.6, v42_dr: 58.3, note: '31 → 31 → 35(纯0T) → 42/72(双行清洁耳 +15.2pp!)' },
+        { label: 'L1 未见领域\n边说打断(24测)', v3: 41.7, v41: 66.7, v42_0t: 83.3, v42_dr: 75.0, note: 'v4.2 纯0-Token 20/24 (四场景全部5/6! 较v3翻倍)' },
+        { label: 'L2 多槽位指针\n边说打断(24测)', v3: 25.0, v41: 16.7, v42_0t: 29.2, v42_dr: 50.0, note: '4 → 7(纯0T) → 12/24(双行清洁耳 翻3倍!)' },
+        { label: 'Edge 强噪10dB\n边说打断', v3: 44.4, v41: 33.3, v42_0t: 44.4, v42_dr: 61.1, note: '6 → 8(纯0T) → 11/18(双行，0噪声衰减!)' },
+        { label: 'gTTS 未见引擎\nClean 打断', v3: 38.9, v41: 44.4, v42_0t: 55.6, v42_dr: 66.7, note: '7 → 8 → 10(纯0T) → 12/18(双行新高!)' },
+        { label: '未见工具 JSON\n精确提取', v3: 100.0, v41: 100.0, v42_0t: 100.0, v42_dr: 100.0, note: '双引擎全部 5/5 满分' },
+        { label: '原版聊天保留\nTop-1一致率', v3: 93.9, v41: 93.3, v42_0t: 93.1, v42_dr: 93.1, note: 'KL=0.0500 · 原模型能力稳稳保住' }
+      ],
+      caption: '锁定保险库 M4 全 4 场景 72 次盲测总榜（0 泄漏，0 越权）：① 仅靠架构升级，v4.2「纯单行 0-Token」边说打断已创 48.6% 新高（未见领域 L1 四场景全部 5/6 = 83.3%，较 v3 直接翻倍！）；② 叠加严格因果「双行清洁耳校验」（每段仅触发 1.0–1.28 次、0 未来帧），72 测边说总分再飙升至 58.3%（+15.2pp），L2 多槽位指针从 v4.1 的 16.7% 翻 3 倍到 50.0%，gTTS Clean 冲上 12/18，Edge 10dB 强噪 11/18（与无噪完全持平）！'
+    };
+
+    const ACC_DATA = {
+      labels: ['v3 G1', 'v4 G1', 'v4.1 S', 'v4.1 R', 'v4.2 S', 'v4.2 R', 'v4.2 G1*'],
+      dividers: [
+        { after: 1, label: 'v4.1 收敛' },
+        { after: 3, label: 'v4.2 表内对比+9B指针 →' }
+      ],
+      series: [
+        { name: '边说打断 (dev T · 纯0T)', color: 'var(--success)', dash: '', vals: [51.7, 47.1, 66.7, 67.9, 72.5, 71.7, 72.1] },
+        { name: '校准集打断 (cal T)', color: 'var(--primary)', dash: '', vals: [54.6, 48.3, 65.0, 65.4, 68.3, 67.1, 69.2] },
+        { name: '正常听话 (dev L)', color: 'var(--chart-1)', dash: '', vals: [62.9, 59.2, 61.3, 65.8, 68.3, 69.6, 68.3] },
+        { name: '边说改参数 (SUPERSEDE)', color: 'var(--chart-3)', dash: '5 3', vals: [16.1, 16.1, 51.6, 51.6, 64.5, 64.5, 64.5] },
+        { name: '继续说+摁住任务 (KeepTalk)', color: 'var(--chart-4)', dash: '5 3', vals: [38.6, 28.1, 56.1, 57.9, 66.7, 64.9, 66.7] },
+        { name: '负样本误触发 (越低越好)', color: 'var(--error)', dash: '3 3', vals: [3.2, 4.8, 9.5, 6.4, 11.1, 6.4, 9.5] }
+      ],
+      yMax: 100,
+      yTicks: [0, 25, 50, 75, 100],
+      ySuffix: '%',
+      caption: '*v4.2 在线强化学习（GRPO G1）正面夺冠（dev_score 0.6954，平均奖励 +0.656，KL 仅 0.0028）：纯 0-Token 边说打断突破 72.1%（S 组 72.5%，cal 69.2%）；最难的「话头改参数 SUPERSEDE」从 v3/v4 的 16.1% 一举飙到 64.5%（整整 4 倍！）；KeepTalk 命中率跳到 66.7%（38/57），选错目标数再降 32%（22→15），闭嘴正交 30/30 满分。'
+    };
+
+    const LOSS_DATA = {
+      labels: ['v3 E1', 'v3 E4', 'v4 E1', 'v4 E3', 'v4.1 E1', 'v4.1 E2', 'v4.1 E3', 'v4.1 E4', 'v4.2 E1', 'v4.2 E2'],
+      dividers: [
+        { after: 1, label: 'v4 KV预填' },
+        { after: 3, label: 'v4.1 增益0.16' },
+        { after: 7, label: 'v4.2 指针2×强化 →' }
+      ],
+      series: [
+        { name: '总 Loss', color: 'var(--primary)', dash: '', vals: [3.178, 1.295, 4.090, 1.662, 1.909, 1.413, 1.069, 0.848, 2.924, 1.729] },
+        { name: '窗口定位 Loss', color: 'var(--chart-2)', dash: '', vals: [2.040, 0.893, 2.483, 0.965, 1.021, 0.718, 0.525, 0.401, 0.836, 0.455] },
+        { name: '动作分类 Loss', color: 'var(--chart-3)', dash: '', vals: [0.910, 0.272, 1.243, 0.357, 0.347, 0.244, 0.178, 0.150, 0.299, 0.171] },
+        { name: '任务指针 Loss (核心)', color: 'var(--error)', dash: '', vals: [0.614, 0.516, 0.627, 0.469, 0.479, 0.378, 0.296, 0.235, 0.364, 0.217] },
+        { name: '闭嘴正交 Loss', color: 'var(--chart-4)', dash: '5 3', vals: [0.509, 0.047, 0.453, 0.097, 0.071, 0.041, 0.026, 0.020, 0.051, 0.032] }
+      ],
+      yMax: 4.3,
+      yTicks: [0, 1.0, 2.0, 3.0, 4.0],
+      ySuffix: '',
+      caption: '注：v4.2 对 K≥3/同类多任务加了 2× 指针权重（w_ptr=3.0×2=6.0），故总 Loss 数值标度抬高；看真正可比的纯「任务指针 Loss（红线）」：v3 横盘 0.516 → v4 击穿 0.469 → v4.1 降到 0.235 → v4.2 在新增对比指针层后仅 2 轮即刷新历史新低 0.217（全库错题从 1109→760→639）。'
+    };
+
+    const KV_BENCH = {
+      rows: [
+        { label: '[TASKS] 前缀预填\n(4任务 / 93 tok)', oldTxt: '逐字 5113 ms', newTxt: 'Chunked 81.2 ms', pct: 100, badge: '63.0× 加速', color: 'var(--success)' },
+        { label: 'Row-1 写参指令头\n(23 tok 预填)', oldTxt: '逐字 1237 ms', newTxt: 'Chunked 81.9 ms', pct: 86, badge: '15.1× 加速', color: 'var(--chart-1)' },
+        { label: 'Row-1 清洁耳校验\n(2.56s~5.12s人声)', oldTxt: '仅触发帧调用 1.0–1.28次/段', newTxt: '80.9 ms (32帧) · 81.4 ms (64帧)', pct: 92, badge: '1 帧周期 · 0 阻塞', color: 'var(--primary)' },
+        { label: '声道2 增量 KV 头\n(CUDA Graph 48KiB)', oldTxt: '重算 5.70 ms / Eager 4.99 ms', newTxt: '独占 0.45ms (并发共享 2.93ms)', pct: 95, badge: '12.65× (独占实测)', color: 'var(--success)' },
+        { label: 'Row0→Row1 CoW分叉\n(2K 8全+24线)', oldTxt: '全拷 91.7 MiB', newTxt: 'CoW 仅拷 24.8 MiB (共享66.9M)', pct: 73, badge: '省 73.0% 拷贝', color: 'var(--chart-4)' },
+        { label: '8层 Sink+滑窗淘汰\n(2560→2141帧)', oldTxt: '钉死 93 tok [TASKS] Sink', newTxt: '8层压缩 1.38–2.82 ms', pct: 88, badge: '比特级无损保底', color: 'var(--chart-2)' }
+      ],
+      caption: 'A100-SXM4-80GB 真实 9B Qwen3.5 混合底座（8 全注意力 + 24 线性层）6 项流式 KV 基础设施全线实测通过：新增 Row-1 清洁耳 CoW 校验在 32 帧（2.56 秒）和 64 帧（5.12 秒）人声下稳定仅需 80.9–81.4 ms（近似 O(1) 平坦缩放、后台 1 个音频节拍内无阻塞完成）；声道 2 CUDA Graph 独占卡 0.450 ms（与右侧训练并发争抢 SM 时 2.93 ms，仍远低于 80 ms 帧预算）。'
+    };
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.getElementById('chart');
+    const legend = document.getElementById('legend');
+    const caption = document.getElementById('caption');
+    const readout = document.getElementById('hoverReadout');
+
+    function el(tag, attrs = {}, parent = svg) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      parent.appendChild(node);
+      return node;
+    }
+
+    function drawKvBench() {
+      svg.innerHTML = '';
+      legend.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-2.5 rounded-sm" style="background:var(--success)"></span>A100-SXM4-80GB 真实 9B 混合底座（8 全注意力 + 24 GatedDeltaNet）6 项流式 KV 实测</span>`;
+      caption.textContent = KV_BENCH.caption;
+
+      const W = 760;
+      const padL = 148, padR = 144, padT = 8, rowH = 43;
+      const barW = W - padL - padR;
+
+      KV_BENCH.rows.forEach((r, i) => {
+        const y0 = padT + i * rowH;
+        const lines = r.label.split('\n');
+        lines.forEach((ln, li) => {
+          const t = el('text', { x: padL - 10, y: y0 + 15 + li * 14, 'text-anchor': 'end', 'font-size': 12, 'font-weight': li === 0 ? 600 : 400, fill: li === 0 ? 'var(--foreground)' : 'var(--muted-foreground)' });
+          t.textContent = ln;
+        });
+
+        el('rect', { x: padL, y: y0 + 7, width: barW, height: 24, rx: 5, fill: 'var(--card-border)', opacity: '0.5' });
+        const fillW = Math.max(24, (barW * r.pct) / 100);
+        const bar = el('rect', { x: padL, y: y0 + 7, width: fillW, height: 24, rx: 5, fill: r.color, opacity: '0.9' });
+        bar.style.cursor = 'pointer';
+        bar.addEventListener('mouseenter', () => {
+          readout.textContent = `${r.label.replace('\n', ' ')}: ${r.oldTxt} → ${r.newTxt} (${r.badge})`;
+        });
+
+        const inner = el('text', { x: padL + 9, y: y0 + 23, 'font-size': 12, 'font-weight': 600, fill: '#ffffff' });
+        inner.textContent = r.newTxt;
+
+        const right = el('text', { x: padL + barW + 10, y: y0 + 23, 'font-size': 12, 'font-weight': 600, fill: r.color });
+        right.textContent = r.badge;
+      });
+    }
+
+    function drawLineChart(cfg) {
+      svg.innerHTML = '';
+      legend.innerHTML = cfg.series.map(s =>
+        `<span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 rounded" style="background:${s.color}"></span>${s.name}</span>`
+      ).join('');
+      caption.textContent = cfg.caption;
+
+      const padL = 48, padR = 56, padT = 22, padB = 36;
+      const W = 760, H = 272;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = cfg.labels.length;
+      const xOf = i => padL + (n === 1 ? plotW / 2 : (i * plotW) / (n - 1));
+      const yOf = v => padT + plotH * (1 - v / cfg.yMax);
+
+      cfg.yTicks.forEach(tv => {
+        const y = yOf(tv);
+        el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--card-border)', 'stroke-width': 1 });
+        const t = el('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted-foreground)' });
+        t.textContent = tv + cfg.ySuffix;
+      });
+
+      const lastDiv = cfg.dividers ? cfg.dividers[cfg.dividers.length - 1].after : -1;
+      cfg.labels.forEach((lb, i) => {
+        const x = xOf(i);
+        const t = el('text', { x, y: H - 10, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': i > lastDiv ? 600 : 400, fill: i > lastDiv ? 'var(--foreground)' : 'var(--muted-foreground)' });
+        t.textContent = lb;
+      });
+
+      (cfg.dividers || []).forEach((dv, di) => {
+        const vx = (xOf(dv.after) + xOf(dv.after + 1)) / 2;
+        const isLast = di === cfg.dividers.length - 1;
+        el('line', { x1: vx, y1: padT, x2: vx, y2: padT + plotH, stroke: isLast ? 'var(--warning)' : 'var(--muted-foreground)', 'stroke-width': 1.3, 'stroke-dasharray': '4 3', opacity: isLast ? '1' : '0.55' });
+        const lb = el('text', { x: vx + 4, y: padT + 11, 'font-size': 12, 'font-weight': 600, fill: isLast ? 'var(--warning)' : 'var(--muted-foreground)' });
+        lb.textContent = dv.label;
+      });
+
+      const endLabels = cfg.series.map((s, si) => ({
+        si, y: yOf(s.vals[n - 1]), val: s.vals[n - 1], color: s.color
+      })).sort((a, b) => a.y - b.y);
+      for (let k = 1; k < endLabels.length; k++) {
+        if (endLabels[k].y - endLabels[k - 1].y < 14) endLabels[k].y = endLabels[k - 1].y + 14;
+      }
+      const endYBySi = Object.fromEntries(endLabels.map(o => [o.si, o.y]));
+
+      cfg.series.forEach((s, si) => {
+        const d = s.vals.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xOf(i).toFixed(1)} ${yOf(v).toFixed(1)}`).join(' ');
+        el('path', {
+          d, fill: 'none', stroke: s.color, 'stroke-width': 2.4,
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+          ...(s.dash ? { 'stroke-dasharray': s.dash } : {})
+        });
+        s.vals.forEach((v, i) => {
+          const cx = xOf(i), cy = yOf(v);
+          const dot = el('circle', { cx, cy, r: 4.0, fill: s.color, stroke: 'var(--background)', 'stroke-width': 1.5, class: 'pt-dot' });
+          dot.addEventListener('mouseenter', () => {
+            readout.textContent = `${cfg.labels[i]} · ${s.name}: ${v}${cfg.ySuffix}`;
+          });
+          if (i === n - 1) {
+            const lbl = el('text', { x: cx + 7, y: endYBySi[si] + 4, 'text-anchor': 'start', 'font-size': 12, 'font-weight': 600, fill: s.color });
+            lbl.textContent = v + cfg.ySuffix;
+          }
+        });
+      });
+    }
+
+    function drawOodBars() {
+      svg.innerHTML = '';
+      legend.innerHTML = `
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-2.5 rounded-sm" style="background:var(--muted-foreground);opacity:0.45"></span>v3</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>v4.1</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-2.5 rounded-sm" style="background:var(--primary)"></span>v4.2 纯单行0-Token</span>
+        <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-2.5 rounded-sm" style="background:var(--success)"></span>v4.2 双行清洁耳校验</span>
+      `;
+      caption.textContent = OOD_DATA.caption;
+
+      const padL = 42, padR = 14, padT = 22, padB = 46;
+      const W = 760, H = 272;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const yOf = v => padT + plotH * (1 - v / 100);
+
+      [0, 25, 50, 75, 100].forEach(tv => {
+        const y = yOf(tv);
+        el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--card-border)', 'stroke-width': 1 });
+        const t = el('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted-foreground)' });
+        t.textContent = tv + '%';
+      });
+
+      const n = OOD_DATA.groups.length;
+      const gw = plotW / n;
+      const bw = Math.min(18, gw * 0.20);
+
+      OOD_DATA.groups.forEach((g, i) => {
+        const cx = padL + gw * (i + 0.5);
+        const bars = [
+          { val: g.v3, color: 'var(--muted-foreground)', opacity: '0.45', name: 'v3' },
+          { val: g.v41, color: 'var(--chart-1)', opacity: '0.82', name: 'v4.1' },
+          { val: g.v42_0t, color: 'var(--primary)', opacity: '0.92', name: 'v4.2 纯0-Token' },
+          { val: g.v42_dr, color: 'var(--success)', opacity: '1', name: 'v4.2 双行清洁耳' }
+        ];
+
+        const totalW = bars.length * bw + (bars.length - 1) * 2.5;
+        const startX = cx - totalW / 2;
+        bars.forEach((b, bi) => {
+          const bx = startX + bi * (bw + 2.5);
+          const y = yOf(b.val);
+          const h = Math.max(2, padT + plotH - y);
+          const rect = el('rect', { x: bx, y, width: bw, height: h, rx: 3, fill: b.color, opacity: b.opacity });
+          rect.style.cursor = 'pointer';
+          rect.addEventListener('mouseenter', () => {
+            readout.textContent = `${g.label.replace('\n', ' ')} · ${b.name}: ${b.val}% (${g.note})`;
+          });
+          if (bi === 2 || bi === 3) {
+            const vt = el('text', { x: bx + bw / 2, y: y - 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': bi === 3 ? 600 : 400, fill: bi === 3 ? 'var(--foreground)' : 'var(--muted-foreground)' });
+            vt.textContent = Math.round(b.val);
+          }
+        });
+
+        const lines = g.label.split('\n');
+        lines.forEach((ln, li) => {
+          const t = el('text', { x: cx, y: H - 24 + li * 15, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--foreground)' });
+          t.textContent = ln;
+        });
+      });
+    }
+
+    function show(view) {
+      readout.textContent = '悬停查看精确实测值';
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.view === view;
+        b.dataset.active = on ? 'true' : 'false';
+        b.classList.toggle('text-[var(--muted-foreground)]', !on);
+      });
+      if (view === 'kv') drawKvBench();
+      else if (view === 'loss') drawLineChart(LOSS_DATA);
+      else if (view === 'acc') drawLineChart(ACC_DATA);
+      else drawOodBars();
+    }
+
+    document.getElementById('tabs').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-view]');
+      if (btn) show(btn.dataset.view);
+    });
+
+    show('ood');
+  </script>
+</body>
+</html>

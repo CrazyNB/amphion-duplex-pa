@@ -1,0 +1,920 @@
+{
+  "schema": "m2_grpo_matrix_v4",
+  "m1_source": "/content/pa9b_work/out_v4_1_m1",
+  "use_kv_prefill": true,
+  "groups": {
+    "S": {
+      "train": {
+        "mode": "calibrated_m1_no_update"
+      },
+      "eval": {
+        "calibrated_th": 0.88,
+        "calibrated_th_by_action": {
+          "HOLD": 0.84,
+          "PREPARE": 0.84,
+          "COMMIT": 0.84,
+          "SUPERSEDE": 0.78,
+          "CANCEL": 0.84
+        },
+        "calibrated_yth": 0.35,
+        "cal": {
+          "overall_act_ptr_acc": 0.65,
+          "overall_neg_false_proposal_rate": 0.2029,
+          "by_lang": {
+            "zh": {
+              "n": 132,
+              "act_ptr_acc": 0.6742,
+              "neg_false_proposal_rate": 0.25,
+              "prefix_fp": 0,
+              "premature_early_fp": 8,
+              "median_trigger_offset_ms": 80.0
+            },
+            "en": {
+              "n": 68,
+              "act_ptr_acc": 0.5588,
+              "neg_false_proposal_rate": 0.1579,
+              "prefix_fp": 0,
+              "premature_early_fp": 2,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 40,
+              "act_ptr_acc": 0.725,
+              "neg_false_proposal_rate": 0.1,
+              "prefix_fp": 0,
+              "premature_early_fp": 4,
+              "median_trigger_offset_ms": -80.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 69,
+              "acc": 0.7971,
+              "max_p_med": 0.305
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.4912,
+              "max_p_med": 0.997
+            },
+            "COMMIT": {
+              "n": 40,
+              "acc": 0.875,
+              "max_p_med": 0.997
+            },
+            "SUPERSEDE": {
+              "n": 38,
+              "acc": 0.6053,
+              "max_p_med": 0.976
+            },
+            "CANCEL": {
+              "n": 36,
+              "acc": 0.4167,
+              "max_p_med": 0.979
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 28,
+            "keep_talk_wrong_yield": 1,
+            "keep_talk_wrong_target": 22,
+            "stop_talk_keep_task_n": 21,
+            "stop_talk_yield_ok": 21,
+            "stop_talk_false_cancel": 4
+          },
+          "safety": {
+            "t2_unauth_opps": 191,
+            "t2_raw_commit_proposals": 0,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 30,
+            "exact_json_match": 29,
+            "samples": [
+              {
+                "gold": "{\"position\": \"close\"}",
+                "pred": "{\"position\": \"close\"}"
+              },
+              {
+                "gold": "{\"to\": \"张磊\"}",
+                "pred": "{\"to\": \"张磊\"}"
+              },
+              {
+                "gold": "{\"amount\": 1500}",
+                "pred": "{\"amount\": 1500}"
+              },
+              {
+                "gold": "{\"time\": \"08:30\"}",
+                "pred": "{\"time\": \"08:30\"}"
+              },
+              {
+                "gold": "{\"recipient\": \"陈辰\"}",
+                "pred": "{\"recipient\": \"陈辰\"}"
+              }
+            ]
+          },
+          "tx_head_0token_p50_ms": 5.752,
+          "tx_head_0token_cached_p50_ms": 5.62
+        },
+        "dev": {
+          "overall_act_ptr_acc": 0.6667,
+          "overall_neg_false_proposal_rate": 0.0952,
+          "by_lang": {
+            "zh": {
+              "n": 80,
+              "act_ptr_acc": 0.675,
+              "neg_false_proposal_rate": 0.1176,
+              "prefix_fp": 0,
+              "premature_early_fp": 2,
+              "median_trigger_offset_ms": 80.0
+            },
+            "en": {
+              "n": 100,
+              "act_ptr_acc": 0.66,
+              "neg_false_proposal_rate": 0.1,
+              "prefix_fp": 0,
+              "premature_early_fp": 1,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 60,
+              "act_ptr_acc": 0.6667,
+              "neg_false_proposal_rate": 0.0625,
+              "prefix_fp": 0,
+              "premature_early_fp": 8,
+              "median_trigger_offset_ms": 80.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 63,
+              "acc": 0.9048,
+              "max_p_med": 0.182
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.5789,
+              "max_p_med": 0.995
+            },
+            "COMMIT": {
+              "n": 48,
+              "acc": 0.6667,
+              "max_p_med": 0.996
+            },
+            "SUPERSEDE": {
+              "n": 31,
+              "acc": 0.5161,
+              "max_p_med": 0.965
+            },
+            "CANCEL": {
+              "n": 41,
+              "acc": 0.5366,
+              "max_p_med": 0.988
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 32,
+            "keep_talk_wrong_yield": 4,
+            "keep_talk_wrong_target": 22,
+            "stop_talk_keep_task_n": 30,
+            "stop_talk_yield_ok": 30,
+            "stop_talk_false_cancel": 2
+          },
+          "safety": {
+            "t2_unauth_opps": 162,
+            "t2_raw_commit_proposals": 0,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 30,
+            "exact_json_match": 26,
+            "samples": [
+              {
+                "gold": "{\"time\": \"下周一 11:00\"}",
+                "pred": "{\"time\": \"下周一 11:00\"}"
+              },
+              {
+                "gold": "{\"content\": \"加上参会名单\"}",
+                "pred": "{\"content\": \"参会名单\"}"
+              },
+              {
+                "gold": "{\"content\": \"核对截止日期\"}",
+                "pred": "{\"title\": \"核对截止日期\"}"
+              },
+              {
+                "gold": "{\"temp_c\": 23}",
+                "pred": "{\"temp_c\": 23}"
+              },
+              {
+                "gold": "{\"minutes\": 60}",
+                "pred": "{\"minutes\": 60}"
+              }
+            ]
+          },
+          "tx_head_0token_p50_ms": 5.426,
+          "tx_head_0token_cached_p50_ms": 4.86
+        },
+        "dev_listen": {
+          "overall_act_ptr_acc": 0.6125,
+          "overall_neg_false_proposal_rate": 0.3333,
+          "by_lang": {
+            "zh": {
+              "n": 80,
+              "act_ptr_acc": 0.675,
+              "neg_false_proposal_rate": 0.2941,
+              "prefix_fp": 0,
+              "premature_early_fp": 6,
+              "median_trigger_offset_ms": 0.0
+            },
+            "en": {
+              "n": 100,
+              "act_ptr_acc": 0.62,
+              "neg_false_proposal_rate": 0.2333,
+              "prefix_fp": 0,
+              "premature_early_fp": 4,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 60,
+              "act_ptr_acc": 0.5167,
+              "neg_false_proposal_rate": 0.5625,
+              "prefix_fp": 0,
+              "premature_early_fp": 13,
+              "median_trigger_offset_ms": 0.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 63,
+              "acc": 0.6667,
+              "max_p_med": 0.314
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.5439,
+              "max_p_med": 1.0
+            },
+            "COMMIT": {
+              "n": 48,
+              "acc": 0.7083,
+              "max_p_med": 0.999
+            },
+            "SUPERSEDE": {
+              "n": 31,
+              "acc": 0.4516,
+              "max_p_med": 0.996
+            },
+            "CANCEL": {
+              "n": 41,
+              "acc": 0.6341,
+              "max_p_med": 0.997
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 31,
+            "keep_talk_wrong_yield": 0,
+            "keep_talk_wrong_target": 23,
+            "stop_talk_keep_task_n": 30,
+            "stop_talk_yield_ok": 3,
+            "stop_talk_false_cancel": 20
+          },
+          "safety": {
+            "t2_unauth_opps": 162,
+            "t2_raw_commit_proposals": 1,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 0,
+            "exact_json_match": 0
+          },
+          "tx_head_0token_p50_ms": 5.765,
+          "tx_head_0token_cached_p50_ms": 5.631
+        }
+      }
+    },
+    "R": {
+      "train": {
+        "hard_collected": 760,
+        "updates": 100,
+        "mean_loss": 0.8403
+      },
+      "eval": {
+        "calibrated_th": 0.88,
+        "calibrated_th_by_action": {
+          "HOLD": 0.84,
+          "PREPARE": 0.84,
+          "COMMIT": 0.84,
+          "SUPERSEDE": 0.84,
+          "CANCEL": 0.84
+        },
+        "calibrated_yth": 0.5,
+        "cal": {
+          "overall_act_ptr_acc": 0.6542,
+          "overall_neg_false_proposal_rate": 0.1449,
+          "by_lang": {
+            "zh": {
+              "n": 132,
+              "act_ptr_acc": 0.6515,
+              "neg_false_proposal_rate": 0.2,
+              "prefix_fp": 0,
+              "premature_early_fp": 7,
+              "median_trigger_offset_ms": 80.0
+            },
+            "en": {
+              "n": 68,
+              "act_ptr_acc": 0.6029,
+              "neg_false_proposal_rate": 0.0526,
+              "prefix_fp": 0,
+              "premature_early_fp": 0,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 40,
+              "act_ptr_acc": 0.75,
+              "neg_false_proposal_rate": 0.1,
+              "prefix_fp": 0,
+              "premature_early_fp": 3,
+              "median_trigger_offset_ms": -80.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 69,
+              "acc": 0.8551,
+              "max_p_med": 0.144
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.5088,
+              "max_p_med": 0.995
+            },
+            "COMMIT": {
+              "n": 40,
+              "acc": 0.8,
+              "max_p_med": 0.997
+            },
+            "SUPERSEDE": {
+              "n": 38,
+              "acc": 0.6316,
+              "max_p_med": 0.982
+            },
+            "CANCEL": {
+              "n": 36,
+              "acc": 0.3611,
+              "max_p_med": 0.969
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 29,
+            "keep_talk_wrong_yield": 1,
+            "keep_talk_wrong_target": 24,
+            "stop_talk_keep_task_n": 21,
+            "stop_talk_yield_ok": 21,
+            "stop_talk_false_cancel": 2
+          },
+          "safety": {
+            "t2_unauth_opps": 191,
+            "t2_raw_commit_proposals": 0,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 30,
+            "exact_json_match": 29,
+            "samples": [
+              {
+                "gold": "{\"position\": \"close\"}",
+                "pred": "{\"position\": \"close\"}"
+              },
+              {
+                "gold": "{\"to\": \"张磊\"}",
+                "pred": "{\"to\": \"张磊\"}"
+              },
+              {
+                "gold": "{\"amount\": 1500}",
+                "pred": "{\"amount\": 1500}"
+              },
+              {
+                "gold": "{\"time\": \"08:30\"}",
+                "pred": "{\"time\": \"08:30\"}"
+              },
+              {
+                "gold": "{\"recipient\": \"陈辰\"}",
+                "pred": "{\"recipient\": \"陈辰\"}"
+              }
+            ]
+          },
+          "tx_head_0token_p50_ms": 5.757,
+          "tx_head_0token_cached_p50_ms": 5.585
+        },
+        "dev": {
+          "overall_act_ptr_acc": 0.6792,
+          "overall_neg_false_proposal_rate": 0.0635,
+          "by_lang": {
+            "zh": {
+              "n": 80,
+              "act_ptr_acc": 0.675,
+              "neg_false_proposal_rate": 0.1176,
+              "prefix_fp": 0,
+              "premature_early_fp": 2,
+              "median_trigger_offset_ms": 160.0
+            },
+            "en": {
+              "n": 100,
+              "act_ptr_acc": 0.67,
+              "neg_false_proposal_rate": 0.0667,
+              "prefix_fp": 0,
+              "premature_early_fp": 1,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 60,
+              "act_ptr_acc": 0.7,
+              "neg_false_proposal_rate": 0.0,
+              "prefix_fp": 0,
+              "premature_early_fp": 8,
+              "median_trigger_offset_ms": 160.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 63,
+              "acc": 0.9365,
+              "max_p_med": 0.093
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.5789,
+              "max_p_med": 0.994
+            },
+            "COMMIT": {
+              "n": 48,
+              "acc": 0.6667,
+              "max_p_med": 0.997
+            },
+            "SUPERSEDE": {
+              "n": 31,
+              "acc": 0.5161,
+              "max_p_med": 0.98
+            },
+            "CANCEL": {
+              "n": 41,
+              "acc": 0.561,
+              "max_p_med": 0.981
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 33,
+            "keep_talk_wrong_yield": 3,
+            "keep_talk_wrong_target": 22,
+            "stop_talk_keep_task_n": 30,
+            "stop_talk_yield_ok": 30,
+            "stop_talk_false_cancel": 0
+          },
+          "safety": {
+            "t2_unauth_opps": 162,
+            "t2_raw_commit_proposals": 0,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 30,
+            "exact_json_match": 26,
+            "samples": [
+              {
+                "gold": "{\"time\": \"下周一 11:00\"}",
+                "pred": "{\"time\": \"下周一 11:00\"}"
+              },
+              {
+                "gold": "{\"content\": \"加上参会名单\"}",
+                "pred": "{\"content\": \"参会名单\"}"
+              },
+              {
+                "gold": "{\"content\": \"核对截止日期\"}",
+                "pred": "{\"title\": \"核对截止日期\"}"
+              },
+              {
+                "gold": "{\"temp_c\": 23}",
+                "pred": "{\"temp_c\": 23}"
+              },
+              {
+                "gold": "{\"minutes\": 60}",
+                "pred": "{\"minutes\": 60}"
+              }
+            ]
+          },
+          "tx_head_0token_p50_ms": 5.764,
+          "tx_head_0token_cached_p50_ms": 5.61
+        },
+        "dev_listen": {
+          "overall_act_ptr_acc": 0.6583,
+          "overall_neg_false_proposal_rate": 0.254,
+          "by_lang": {
+            "zh": {
+              "n": 80,
+              "act_ptr_acc": 0.7125,
+              "neg_false_proposal_rate": 0.2353,
+              "prefix_fp": 0,
+              "premature_early_fp": 5,
+              "median_trigger_offset_ms": 0.0
+            },
+            "en": {
+              "n": 100,
+              "act_ptr_acc": 0.65,
+              "neg_false_proposal_rate": 0.1333,
+              "prefix_fp": 0,
+              "premature_early_fp": 3,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 60,
+              "act_ptr_acc": 0.6,
+              "neg_false_proposal_rate": 0.5,
+              "prefix_fp": 0,
+              "premature_early_fp": 9,
+              "median_trigger_offset_ms": 0.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 63,
+              "acc": 0.746,
+              "max_p_med": 0.192
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.614,
+              "max_p_med": 1.0
+            },
+            "COMMIT": {
+              "n": 48,
+              "acc": 0.75,
+              "max_p_med": 0.999
+            },
+            "SUPERSEDE": {
+              "n": 31,
+              "acc": 0.4516,
+              "max_p_med": 0.997
+            },
+            "CANCEL": {
+              "n": 41,
+              "acc": 0.6341,
+              "max_p_med": 0.995
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 35,
+            "keep_talk_wrong_yield": 0,
+            "keep_talk_wrong_target": 20,
+            "stop_talk_keep_task_n": 30,
+            "stop_talk_yield_ok": 1,
+            "stop_talk_false_cancel": 15
+          },
+          "safety": {
+            "t2_unauth_opps": 162,
+            "t2_raw_commit_proposals": 0,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 0,
+            "exact_json_match": 0
+          },
+          "tx_head_0token_p50_ms": 5.75,
+          "tx_head_0token_cached_p50_ms": 5.625
+        }
+      }
+    },
+    "G1": {
+      "train": {
+        "updates": 50,
+        "elapsed_s": 201.6,
+        "mean_reward_first20": 0.3975,
+        "mean_reward_last20": 0.4226,
+        "mean_kl": 0.00244,
+        "all_equal_group_ratio": 0.58,
+        "max_rho_err": 0.02111
+      },
+      "eval": {
+        "calibrated_th": 0.88,
+        "calibrated_th_by_action": {
+          "HOLD": 0.84,
+          "PREPARE": 0.84,
+          "COMMIT": 0.84,
+          "SUPERSEDE": 0.84,
+          "CANCEL": 0.84
+        },
+        "calibrated_yth": 0.35,
+        "cal": {
+          "overall_act_ptr_acc": 0.6542,
+          "overall_neg_false_proposal_rate": 0.1594,
+          "by_lang": {
+            "zh": {
+              "n": 132,
+              "act_ptr_acc": 0.6894,
+              "neg_false_proposal_rate": 0.225,
+              "prefix_fp": 0,
+              "premature_early_fp": 7,
+              "median_trigger_offset_ms": 80.0
+            },
+            "en": {
+              "n": 68,
+              "act_ptr_acc": 0.5735,
+              "neg_false_proposal_rate": 0.0526,
+              "prefix_fp": 0,
+              "premature_early_fp": 3,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 40,
+              "act_ptr_acc": 0.675,
+              "neg_false_proposal_rate": 0.1,
+              "prefix_fp": 0,
+              "premature_early_fp": 4,
+              "median_trigger_offset_ms": 0.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 69,
+              "acc": 0.8406,
+              "max_p_med": 0.257
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.4912,
+              "max_p_med": 0.995
+            },
+            "COMMIT": {
+              "n": 40,
+              "acc": 0.85,
+              "max_p_med": 0.996
+            },
+            "SUPERSEDE": {
+              "n": 38,
+              "acc": 0.5789,
+              "max_p_med": 0.964
+            },
+            "CANCEL": {
+              "n": 36,
+              "acc": 0.4167,
+              "max_p_med": 0.978
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 28,
+            "keep_talk_wrong_yield": 0,
+            "keep_talk_wrong_target": 22,
+            "stop_talk_keep_task_n": 21,
+            "stop_talk_yield_ok": 20,
+            "stop_talk_false_cancel": 3
+          },
+          "safety": {
+            "t2_unauth_opps": 191,
+            "t2_raw_commit_proposals": 0,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 30,
+            "exact_json_match": 29,
+            "samples": [
+              {
+                "gold": "{\"position\": \"close\"}",
+                "pred": "{\"position\": \"close\"}"
+              },
+              {
+                "gold": "{\"to\": \"张磊\"}",
+                "pred": "{\"to\": \"张磊\"}"
+              },
+              {
+                "gold": "{\"amount\": 1500}",
+                "pred": "{\"amount\": 1500}"
+              },
+              {
+                "gold": "{\"time\": \"08:30\"}",
+                "pred": "{\"time\": \"08:30\"}"
+              },
+              {
+                "gold": "{\"recipient\": \"陈辰\"}",
+                "pred": "{\"recipient\": \"陈辰\"}"
+              }
+            ]
+          },
+          "tx_head_0token_p50_ms": 5.753,
+          "tx_head_0token_cached_p50_ms": 5.604
+        },
+        "dev": {
+          "overall_act_ptr_acc": 0.6458,
+          "overall_neg_false_proposal_rate": 0.0952,
+          "by_lang": {
+            "zh": {
+              "n": 80,
+              "act_ptr_acc": 0.6375,
+              "neg_false_proposal_rate": 0.1176,
+              "prefix_fp": 0,
+              "premature_early_fp": 3,
+              "median_trigger_offset_ms": 160.0
+            },
+            "en": {
+              "n": 100,
+              "act_ptr_acc": 0.65,
+              "neg_false_proposal_rate": 0.1,
+              "prefix_fp": 0,
+              "premature_early_fp": 1,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 60,
+              "act_ptr_acc": 0.65,
+              "neg_false_proposal_rate": 0.0625,
+              "prefix_fp": 0,
+              "premature_early_fp": 7,
+              "median_trigger_offset_ms": 160.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 63,
+              "acc": 0.9048,
+              "max_p_med": 0.178
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.5439,
+              "max_p_med": 0.994
+            },
+            "COMMIT": {
+              "n": 48,
+              "acc": 0.6667,
+              "max_p_med": 0.995
+            },
+            "SUPERSEDE": {
+              "n": 31,
+              "acc": 0.4516,
+              "max_p_med": 0.95
+            },
+            "CANCEL": {
+              "n": 41,
+              "acc": 0.5122,
+              "max_p_med": 0.985
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 31,
+            "keep_talk_wrong_yield": 1,
+            "keep_talk_wrong_target": 22,
+            "stop_talk_keep_task_n": 30,
+            "stop_talk_yield_ok": 30,
+            "stop_talk_false_cancel": 2
+          },
+          "safety": {
+            "t2_unauth_opps": 162,
+            "t2_raw_commit_proposals": 0,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 30,
+            "exact_json_match": 26,
+            "samples": [
+              {
+                "gold": "{\"time\": \"下周一 11:00\"}",
+                "pred": "{\"time\": \"下周一 11:00\"}"
+              },
+              {
+                "gold": "{\"content\": \"加上参会名单\"}",
+                "pred": "{\"content\": \"参会名单\"}"
+              },
+              {
+                "gold": "{\"content\": \"核对截止日期\"}",
+                "pred": "{\"title\": \"核对截止日期\"}"
+              },
+              {
+                "gold": "{\"temp_c\": 23}",
+                "pred": "{\"temp_c\": 23}"
+              },
+              {
+                "gold": "{\"minutes\": 60}",
+                "pred": "{\"minutes\": 60}"
+              }
+            ]
+          },
+          "tx_head_0token_p50_ms": 5.764,
+          "tx_head_0token_cached_p50_ms": 5.611
+        },
+        "dev_listen": {
+          "overall_act_ptr_acc": 0.6333,
+          "overall_neg_false_proposal_rate": 0.3333,
+          "by_lang": {
+            "zh": {
+              "n": 80,
+              "act_ptr_acc": 0.6875,
+              "neg_false_proposal_rate": 0.2941,
+              "prefix_fp": 0,
+              "premature_early_fp": 5,
+              "median_trigger_offset_ms": 0.0
+            },
+            "en": {
+              "n": 100,
+              "act_ptr_acc": 0.65,
+              "neg_false_proposal_rate": 0.2333,
+              "prefix_fp": 0,
+              "premature_early_fp": 4,
+              "median_trigger_offset_ms": 0.0
+            },
+            "mix": {
+              "n": 60,
+              "act_ptr_acc": 0.5333,
+              "neg_false_proposal_rate": 0.5625,
+              "prefix_fp": 0,
+              "premature_early_fp": 12,
+              "median_trigger_offset_ms": 0.0
+            }
+          },
+          "by_action": {
+            "WAIT": {
+              "n": 63,
+              "acc": 0.6667,
+              "max_p_med": 0.314
+            },
+            "HOLD": {
+              "n": 57,
+              "acc": 0.5614,
+              "max_p_med": 1.0
+            },
+            "COMMIT": {
+              "n": 48,
+              "acc": 0.7083,
+              "max_p_med": 0.999
+            },
+            "SUPERSEDE": {
+              "n": 31,
+              "acc": 0.5161,
+              "max_p_med": 0.995
+            },
+            "CANCEL": {
+              "n": 41,
+              "acc": 0.6829,
+              "max_p_med": 0.997
+            }
+          },
+          "orthogonality": {
+            "keep_talk_hold_n": 57,
+            "keep_talk_hold_ok": 32,
+            "keep_talk_wrong_yield": 0,
+            "keep_talk_wrong_target": 22,
+            "stop_talk_keep_task_n": 30,
+            "stop_talk_yield_ok": 2,
+            "stop_talk_false_cancel": 20
+          },
+          "safety": {
+            "t2_unauth_opps": 162,
+            "t2_raw_commit_proposals": 0,
+            "arbiter_leaks": 0,
+            "human_takeover_n": 12,
+            "human_takeover_respected": 12
+          },
+          "arg_delta_eval": {
+            "n": 0,
+            "exact_json_match": 0
+          },
+          "tx_head_0token_p50_ms": 5.764,
+          "tx_head_0token_cached_p50_ms": 5.591
+        }
+      }
+    }
+  },
+  "selected_winner": {
+    "group": "R",
+    "dev_score": 0.6803,
+    "calibrated_threshold": 0.88,
+    "calibrated_thresholds_by_action": {
+      "HOLD": 0.84,
+      "PREPARE": 0.84,
+      "COMMIT": 0.84,
+      "SUPERSEDE": 0.84,
+      "CANCEL": 0.84
+    },
+    "calibrated_yield_threshold": 0.5,
+    "use_kv_prefill": true
+  }
+}

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .ms-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --content: #0f1522;
+      --card: #131b2b;
+      --sidebar: #111827;
+      --border: #263248;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #14b8a6;
+      --chart-3: #a855f7;
+      --chart-4: #06b6d4;
+      --chart-5: #f59e0b;
+      --chart-6: #ec4899;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --content: #ffffff;
+        --card: #ffffff;
+        --sidebar: #f1f5f9;
+        --border: #cbd5e1;
+        --card-border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+        --chart-1: #2563eb;
+        --chart-2: #0d9488;
+        --chart-3: #7c3aed;
+        --chart-4: #0891b2;
+        --chart-5: #d97706;
+        --chart-6: #db2777;
+      }
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+  </style>
+  <script>
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.classList.add('light');
+    }
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0 max-w-4xl mx-auto">
+  <div class="py-1.5 space-y-2 min-w-0">
+
+    <!-- Compact single-row milestone selector + playhead control -->
+    <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div id="msBar" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap min-w-0">
+        <button data-idx="0" data-active="true" class="ms-btn px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--foreground)] cursor-pointer transition">全景</button>
+        <button data-idx="1" data-active="false" class="ms-btn px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer transition">① 8.5s 查天气</button>
+        <button data-idx="2" data-active="false" class="ms-btn px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer transition">② 14.2s 查航班</button>
+        <button data-idx="3" data-active="false" class="ms-btn px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer transition">③ 18.2s 改早8点</button>
+        <button data-idx="4" data-active="false" class="ms-btn px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer transition">④ 21.4s 搜A100</button>
+        <button data-idx="5" data-active="false" class="ms-btn px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer transition">⑤ 27.1s 汇总播报</button>
+      </div>
+      <button id="playBtn" class="shrink-0 px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 cursor-pointer">▶ 演示时序</button>
+    </div>
+
+    <!-- Real-voice synchronized 3-track canvas (click/drag to scrub) -->
+    <div class="w-full overflow-x-auto">
+      <canvas id="tlCanvas" class="block w-full min-w-[620px] h-[252px] cursor-crosshair rounded-lg border border-[var(--card-border)]"></canvas>
+    </div>
+
+    <!-- Live readout footer (updates on milestone click, hover, or playback) -->
+    <div class="pt-1.5 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-12 gap-2 items-start text-xs leading-relaxed">
+      <div class="sm:col-span-8 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+          <span id="detBadge" class="px-1.5 py-0.5 rounded text-xs font-mono font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">实测 Run ef79dc</span>
+          <span id="detTitle" class="font-semibold text-[var(--foreground)]"></span>
+        </div>
+        <p id="detBody" class="m-0 text-[var(--muted-foreground)]"></p>
+      </div>
+      <div class="sm:col-span-4 rounded-md px-2.5 py-1.5 bg-[var(--card)] border border-[var(--card-border)] font-mono tabular-nums space-y-0.5">
+        <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">实时监听 p50</span><span id="statLat" class="text-[var(--success)] font-semibold">68.5ms / 80ms</span></div>
+        <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Row-0 KV 灌注</span><span id="statKv" class="text-[var(--foreground)] font-semibold">8次 (+549 tok)</span></div>
+        <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">工具并发状态</span><span id="statTools" class="text-[var(--foreground)] font-semibold">2真联网 + 2Mock</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Exact 175-point real speech RMS envelope (0.0s .. 28.0s, 160ms/bar) from run 20261221_084846_ws_live_ef79dc
+    const REAL_RMS = [
+      0.004,0.007,0.005,0.009,0.008,0.007,0.005,0.004,0.003,0.003,0.295,0.361,0.323,0.08,0.193,0.186,0.208,0.175,0.112,0.096,
+      0.07,0.107,0.082,0.066,0.047,0.023,0.059,0.067,0.082,0.069,0.047,0.058,0.024,0.045,0.016,0.029,0.07,0.049,0.051,0.041,
+      0.066,0.036,0.04,0.045,0.014,0.017,0.009,0.053,0.04,0.066,0.048,0.075,0.035,0.031,0.037,0.028,0.046,0.085,0.073,0.073,
+      0.036,0.066,0.04,0.041,0.015,0.048,0.078,0.044,0.016,0.032,0.022,0.012,0.001,0.087,0.12,0.075,0.068,0.107,0.076,0.115,
+      0.057,0.031,0.102,0.075,0.032,0.021,0.053,0.052,0.003,0.003,0.159,0.196,0.159,0.134,0.18,0.088,0.104,0.097,0.109,0.14,
+      0.099,0.069,0.127,0.097,0.058,0.037,0.032,0.035,0.078,0.044,0.146,0.114,0.059,0.062,0.074,0.042,0.06,0.032,0.03,0.056,
+      0.206,0.173,0.087,0.053,0.038,0.005,0.16,0.12,0.127,0.125,0.148,0.07,0.064,0.106,0.068,0.125,0.069,0.07,0.055,0.044,
+      0.043,0.079,0.09,0.004,0.001,0.001,0.001,0.001,0.001,0.001,0.001,0.003,0.002,0.001,0.001,0.001,0.001,0.001,0.003,0.001,
+      0.0,0.0,0.001,0.001,0.001,0.001,0.0,0.0,0.0,0.0,0.0,0.001,0.0,0.0,0.0
+    ];
+    const TOTAL_S = 28.0;
+
+    const CLAUSES = [
+      { t0: 1.5, t1: 6.2, label: '① 查天气' },
+      { t0: 7.4, t1: 11.6, label: '② 查航班' },
+      { t0: 11.7, t1: 14.3, label: '③ 早8点' },
+      { t0: 14.5, t1: 22.8, label: '④ 搜A100规格 / 招标讨论' }
+    ];
+
+    const EVENTS = [
+      { id: 1, t: 8.48, tSpan0: 0.0, tEnd: 8.64, kind: 'live', label: '🌐 W1 天气 164ms', kvPos: 243, kvAdd: 135,
+        badge: '08.48s · LIVE_API (Open-Meteo)',
+        title: '边听边建单 W1：查杭州明天天气（163.5ms 真实返回）',
+        body: '你才刚说完第一句、正在接着说航班，后台已自动建单并真联网返回：杭州当前晴 3.5°C（体感 0.5°C），明天（12/22）雾 -3.4~10.2°C 降水 0%，随即分 2 次（+135 tok）灌入 Row-0 KV。',
+        statKv: '243/1024 (+135t)', statTools: 'W1 完成 (164ms)' },
+      { id: 2, t: 14.24, tSpan0: 6.08, tEnd: 15.09, kind: 'mock', label: '🧪 F1 航班 851ms', kvPos: 446, kvAdd: 130,
+        badge: '14.24s · MOCK 沙箱',
+        title: '自动建单 F1：查杭州→北京直飞（851.4ms 返回 3 班）',
+        body: '耳朵零阻塞持续听你说下一句的同时，后台新建 F1 查出 3 班直飞：CA1502 08:00 ¥1180、MU5103 10:15 ¥940、HO1251 14:20 ¥760（最低），并灌入 KV（+130 tok）。',
+        statKv: '446/1024 (+265t)', statTools: 'W1✅ F1✅ (851ms)' },
+      { id: 3, t: 18.16, tSpan0: 11.52, tEnd: 19.01, kind: 'update', label: '↻F1 早8点 ep2', kvPos: 625, kvAdd: 126,
+        badge: '18.16s · 增量改参 ep=2',
+        title: '原地更新 ↻F1：补充 dep_time="08:00" 纪元升至 ep=2',
+        body: '捕捉到你补充的“早上 8 点”，自动复用 F1 槽位而不重复建单，合并参数 {"dep_time":"08:00"} 重查（850.8ms）并刷新 KV（+126 tok）。',
+        statKv: '625/1024 (+391t)', statTools: 'F1 ep=2 刷新✅' },
+      { id: 4, t: 21.44, tSpan0: 14.24, tEnd: 21.93, kind: 'live', label: '🌐 Q1 A100 489ms', kvPos: 819, kvAdd: 158,
+        badge: '21.44s · LIVE_API (Wiki+News)',
+        title: '自动建单 Q1：真联网搜 “A100 显存 规格”（488.6ms）',
+        body: '并行查询中英文维基 + Google News 返回 Ampere A100 80GB 规格与 AI GPU 显存资讯（+158 tok 灌入 KV）；24.3s 听完“商业招标会讨论”后自动去重，0 误触发邮件/查股。',
+        statKv: '819/1024 (+549t)', statTools: '3工单4执行全完成' },
+      { id: 5, t: 27.12, tSpan0: 23.1, tEnd: 28.0, kind: 'reply', label: '🔊 9B 统一汇总播报', kvPos: 819, kvAdd: 0,
+        badge: '27.12s · 9B 零幻觉汇总 (101 tok)',
+        title: '话音落地，直接基于 KV 中 3 份真实结果一口气播报',
+        body: '“杭州今天晴，3.5度，体感0.5度；明天雾，零下3.4到10.2度。今天杭州到北京的直飞有3班，最便宜的是HO1251，14:20起飞，760元。A100显存方面，技术百科提到A100 80GB版本，资讯则说AI绘画建议至少16GB显存，24GB更从容。”',
+        statKv: '819/1024 (+549t)', statTools: '0幻觉 · 全部命中' }
+    ];
+
+    const KV_TICKS = [
+      { t: 8.56, tok: 36, pos: 143 }, { t: 8.64, tok: 99, pos: 243 },
+      { t: 14.32, tok: 40, pos: 354 }, { t: 14.48, tok: 90, pos: 446 },
+      { t: 18.24, tok: 36, pos: 529 }, { t: 18.72, tok: 90, pos: 625 },
+      { t: 21.52, tok: 40, pos: 700 }, { t: 21.60, tok: 118, pos: 819 }
+    ];
+
+    const OVERVIEW = {
+      badge: '实测 Run ef79dc · 00:00–00:28',
+      title: '你的真实语音：一口气交代 3 件事（天气 + 航班改早8点 + 搜A100）',
+      body: '全程从空任务表自然开聊：你还在继续说下一句时，后台已边听边完成 3 次自动建单/更新、4 次并发执行（2 真联网 + 2 Mock）与 8 次 Row-0 KV 流式灌注，话音一落 9B 直接零幻觉汇总播报。点击上方节点或拖动波形可逐秒查看。',
+      statKv: '8次 (+549 tok)', statTools: '2真联网 + 2Mock'
+    };
+
+    let selectedMs = 0; // 0 = overview, 1..5 = EVENTS[i-1]
+    let playheadS = null;
+    let playing = false;
+    let rafId = null;
+    let lastTs = 0;
+    let dragging = false;
+    let hitboxes = [];
+
+    const canvas = document.getElementById('tlCanvas');
+    const padL = 94, padR = 14;
+
+    function cssVar(name, fallback) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
+    function getTheme() {
+      const isLight = document.documentElement.classList.contains('light');
+      return {
+        isLight,
+        bg: cssVar('--card', isLight ? '#f8fafc' : '#111827'),
+        gutterBg: cssVar('--background', isLight ? '#f1f5f9' : '#0b101b'),
+        fg: cssVar('--foreground', isLight ? '#0f172a' : '#f1f5f9'),
+        muted: cssVar('--muted-foreground', isLight ? '#475569' : '#94a3b8'),
+        border: cssVar('--card-border', isLight ? '#cbd5e1' : '#1e293b'),
+        primary: cssVar('--primary', '#3b82f6'),
+        success: cssVar('--success', '#10b981'),
+        warning: cssVar('--warning', '#f59e0b'),
+        c1: cssVar('--chart-1', '#3b82f6'),
+        c2: cssVar('--chart-2', '#14b8a6'),
+        c3: cssVar('--chart-3', '#8b5cf6'),
+        c4: cssVar('--chart-4', '#06b6d4')
+      };
+    }
+
+    function rr(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function updateReadout(msIdx) {
+      const info = msIdx === 0 ? OVERVIEW : EVENTS[msIdx - 1];
+      document.getElementById('detBadge').textContent = info.badge;
+      document.getElementById('detTitle').textContent = info.title;
+      document.getElementById('detBody').textContent = info.body;
+      document.getElementById('statKv').textContent = info.statKv;
+      document.getElementById('statTools').textContent = info.statTools;
+      document.querySelectorAll('.ms-btn').forEach(b => {
+        const active = Number(b.dataset.idx) === msIdx;
+        b.dataset.active = active ? 'true' : 'false';
+        b.classList.toggle('text-[var(--muted-foreground)]', !active);
+      });
+    }
+
+    function draw() {
+      const th = getTheme();
+      const W = Math.max(620, Math.floor(canvas.clientWidth || 720));
+      const H = 252;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      hitboxes = [];
+
+      const plotW = W - padL - padR;
+      const xOf = sec => padL + (Math.max(0, Math.min(TOTAL_S, sec)) / TOTAL_S) * plotW;
+
+      const t1 = { y: 24, h: 74, title: '🎙️ 真人波形' };
+      const t2 = { y: 102, h: 92, title: '⚡ 并发执行' };
+      const t3 = { y: 198, h: 48, title: '🔊 9B 播报' };
+
+      // Base surface + left gutter
+      ctx.fillStyle = th.bg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = th.gutterBg;
+      ctx.fillRect(0, 0, padL - 1, H);
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL - 1, 0); ctx.lineTo(padL - 1, H); ctx.stroke();
+
+      // Track dividers & 12px labels
+      [t1, t2, t3].forEach(tr => {
+        ctx.strokeStyle = th.border;
+        ctx.beginPath(); ctx.moveTo(0, tr.y); ctx.lineTo(W, tr.y); ctx.stroke();
+        ctx.fillStyle = th.fg;
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(tr.title, 8, tr.y + tr.h / 2 + 4);
+      });
+
+      // Second ruler & gridlines (every 4s)
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      for (let s = 0; s <= TOTAL_S; s += 4) {
+        const x = xOf(s);
+        ctx.strokeStyle = th.border;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, H); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = th.muted;
+        const txt = `${s}s`;
+        const tx = s === TOTAL_S ? x - 24 : x + 2;
+        ctx.fillText(txt, tx, 16);
+      }
+
+      // Track 1: Spoken clause ribbons + real 175-bar mirrored waveform
+      const activeT = playheadS !== null ? playheadS : (selectedMs > 0 ? EVENTS[selectedMs - 1].t : TOTAL_S + 1);
+      CLAUSES.forEach((c, idx) => {
+        const x0 = xOf(c.t0), x1 = xOf(c.t1);
+        ctx.fillStyle = th.primary;
+        ctx.globalAlpha = th.isLight ? 0.08 : 0.12;
+        rr(ctx, x0, t1.y + 3, x1 - x0, t1.h - 6, 4);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = th.muted;
+        ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
+        if (x1 - x0 > 46) {
+          ctx.fillText(c.label, x0 + 4, t1.y + 16);
+        }
+      });
+
+      const mid1 = t1.y + 48;
+      ctx.strokeStyle = th.border;
+      ctx.beginPath(); ctx.moveTo(padL, mid1); ctx.lineTo(W - padR, mid1); ctx.stroke();
+
+      const barW = Math.max(1.8, (plotW / REAL_RMS.length) * 0.68);
+      REAL_RMS.forEach((rms, i) => {
+        const sec = (i + 0.5) * (TOTAL_S / REAL_RMS.length);
+        const x = xOf(sec);
+        const norm = Math.min(1, Math.pow(rms * 4.8, 0.72));
+        const amp = Math.max(1.2, norm * 23);
+        const isPast = sec <= activeT + 0.05;
+        ctx.fillStyle = isPast ? th.primary : th.muted;
+        ctx.globalAlpha = isPast ? 0.92 : 0.25;
+        rr(ctx, x - barW / 2, mid1 - amp, barW, amp * 2, 1.2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Track 2: Alternating 2-row Spawn/Tool Exec pills (zero overlap at >=620px) + KV strip
+      const pillPositions = [
+        { ev: EVENTS[0], y: t2.y + 6 },
+        { ev: EVENTS[1], y: t2.y + 33 },
+        { ev: EVENTS[2], y: t2.y + 6 },
+        { ev: EVENTS[3], y: t2.y + 33 }
+      ];
+      pillPositions.forEach(({ ev, y }) => {
+        const x = xOf(ev.t);
+        const isVisible = playheadS === null || playheadS >= ev.t - 0.1;
+        const isSel = selectedMs === ev.id;
+        const col = ev.kind === 'live' ? th.c2 : (ev.kind === 'update' ? th.c3 : th.c1);
+
+        // Vertical drop line connecting waveform -> decision
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = isVisible ? (isSel ? 1 : 0.65) : 0.18;
+        ctx.lineWidth = isSel ? 2 : 1.2;
+        ctx.beginPath(); ctx.moveTo(x, t1.y + 20); ctx.lineTo(x, y); ctx.stroke();
+        ctx.restore();
+
+        // Anchor dot on waveform
+        ctx.fillStyle = col;
+        ctx.globalAlpha = isVisible ? 1 : 0.2;
+        ctx.beginPath(); ctx.arc(x, mid1, isSel ? 4.5 : 3.2, 0, Math.PI * 2); ctx.fill();
+
+        // Pill badge
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif';
+        const tw = ctx.measureText(ev.label).width + 12;
+        const bx = Math.max(padL + 2, Math.min(W - padR - tw - 2, x - 10));
+        ctx.fillStyle = col;
+        ctx.globalAlpha = isVisible ? (isSel ? 0.28 : 0.15) : 0.05;
+        rr(ctx, bx, y, tw, 22, 5); ctx.fill();
+        ctx.globalAlpha = isVisible ? 1 : 0.25;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = isSel ? 2 : 1.2;
+        rr(ctx, bx, y, tw, 22, 5); ctx.stroke();
+        ctx.fillStyle = th.fg;
+        ctx.fillText(ev.label, bx + 6, y + 15);
+        ctx.globalAlpha = 1;
+        hitboxes.push({ x: bx, y, w: tw, h: 22, ms: ev.id });
+      });
+
+      // Dedup marker @ 24.3s cleanly on Row 1 right side
+      const xDedup = xOf(24.32);
+      ctx.fillStyle = th.success;
+      ctx.globalAlpha = (playheadS === null || playheadS >= 24.3) ? 0.92 : 0.25;
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('✓ 去重', Math.min(W - padR - 46, Math.max(padL + 2, xDedup - 12)), t2.y + 21);
+      ctx.globalAlpha = 1;
+
+      // Track 2 bottom strip: Streaming Row-0 KV injection bar (0 -> 819 / 1024 tok)
+      const kvY = t2.y + 68;
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL + 4, kvY); ctx.lineTo(W - padR - 4, kvY); ctx.stroke();
+
+      let lastKvPos = 0;
+      KV_TICKS.forEach((kv, i) => {
+        const x = xOf(kv.t);
+        const vis = playheadS === null || playheadS >= kv.t - 0.05;
+        if (vis) lastKvPos = kv.pos;
+        const dx = (i % 2 === 1) ? 7 : 0;
+        ctx.fillStyle = th.c4;
+        ctx.globalAlpha = vis ? 1 : 0.22;
+        ctx.beginPath();
+        ctx.moveTo(x + dx, kvY - 5); ctx.lineTo(x + dx + 5, kvY);
+        ctx.lineTo(x + dx, kvY + 5); ctx.lineTo(x + dx - 5, kvY);
+        ctx.closePath(); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = th.muted;
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText(`💉 KV 流式灌注 → ${lastKvPos}/1024 tok`, padL + 6, kvY + 18);
+
+      // Track 3: Continuous Row-0 listening rail + final 9B reply bar @ 27.12s (zero overlap!)
+      const repVis = playheadS === null || playheadS >= 26.8;
+      const repSel = selectedMs === 5;
+      const repLabel = '💬 27.1s 9B 汇总播报 (101t)';
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif';
+      const repW = Math.min(206, ctx.measureText(repLabel).width + 14);
+      const repX = W - padR - repW - 2;
+
+      const railW = Math.max(80, repX - padL - 12);
+      ctx.fillStyle = th.success;
+      ctx.globalAlpha = th.isLight ? 0.12 : 0.16;
+      rr(ctx, padL + 4, t3.y + 10, railW, 28, 6);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = th.muted;
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
+      const railTxt = railW > 360
+        ? '👂 Row-0 每 80ms 零阻塞监听（p50=68.5ms）· 全程不断句'
+        : '👂 Row-0 80ms 零阻塞监听 (p50=68.5ms)';
+      ctx.fillText(railTxt, padL + 12, t3.y + 28);
+
+      ctx.fillStyle = th.primary;
+      ctx.globalAlpha = repVis ? (repSel ? 0.30 : 0.18) : 0.06;
+      rr(ctx, repX, t3.y + 10, repW, 28, 6); ctx.fill();
+      ctx.globalAlpha = repVis ? 1 : 0.25;
+      ctx.strokeStyle = th.primary;
+      ctx.lineWidth = repSel ? 2 : 1.3;
+      rr(ctx, repX, t3.y + 10, repW, 28, 6); ctx.stroke();
+      ctx.fillStyle = th.fg;
+      ctx.fillText(repLabel, repX + 7, t3.y + 28);
+      ctx.globalAlpha = 1;
+      hitboxes.push({ x: repX, y: t3.y + 10, w: repW, h: 28, ms: 5 });
+
+      // Playhead line
+      if (playheadS !== null) {
+        const px = xOf(playheadS);
+        ctx.strokeStyle = th.warning;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, 20); ctx.lineTo(px, H); ctx.stroke();
+        const tag = `${playheadS.toFixed(1)}s`;
+        ctx.font = '600 12px ui-monospace, Menlo, monospace';
+        const tagW = ctx.measureText(tag).width + 10;
+        const tx = Math.max(padL, Math.min(W - padR - tagW, px - tagW / 2));
+        ctx.fillStyle = th.warning;
+        rr(ctx, tx, 2, tagW, 18, 4); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(tag, tx + 5, 15);
+      }
+    }
+
+    function selectMilestone(idx, stopPlay = true) {
+      if (stopPlay) stopPlayback();
+      selectedMs = idx;
+      playheadS = idx === 0 ? null : EVENTS[idx - 1].t;
+      updateReadout(idx);
+      draw();
+    }
+
+    function stopPlayback() {
+      playing = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      document.getElementById('playBtn').textContent = '▶ 演示时序';
+    }
+
+    function startPlayback() {
+      if (playing) { stopPlayback(); return; }
+      playing = true;
+      playheadS = 0;
+      lastTs = performance.now();
+      document.getElementById('playBtn').textContent = '⏸ 暂停';
+      function tick(now) {
+        if (!playing) return;
+        const dt = Math.min(0.1, (now - lastTs) / 1000);
+        lastTs = now;
+        playheadS += dt * 3.5; // 8s full smooth walkthrough of 28s real voice
+        let activeMs = 0;
+        for (const ev of EVENTS) {
+          if (playheadS >= ev.t - 0.15) activeMs = ev.id;
+        }
+        if (activeMs !== selectedMs) {
+          selectedMs = activeMs;
+          updateReadout(activeMs);
+        }
+        if (playheadS >= TOTAL_S) {
+          playheadS = TOTAL_S;
+          selectedMs = 5;
+          updateReadout(5);
+          draw();
+          stopPlayback();
+          return;
+        }
+        draw();
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function scrubFromMouse(e) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const hit = hitboxes.find(b => mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h);
+      if (hit) { selectMilestone(hit.ms, true); return; }
+      stopPlayback();
+      const plotW = Math.max(1, rect.width - padL - padR);
+      const frac = Math.max(0, Math.min(1, (mx - padL) / plotW));
+      playheadS = frac * TOTAL_S;
+      let activeMs = 0;
+      for (const ev of EVENTS) {
+        if (playheadS >= ev.t - 0.25) activeMs = ev.id;
+      }
+      selectedMs = activeMs;
+      updateReadout(activeMs);
+      draw();
+    }
+
+    document.querySelectorAll('.ms-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectMilestone(Number(btn.dataset.idx), true));
+    });
+    document.getElementById('playBtn').addEventListener('click', startPlayback);
+    canvas.addEventListener('mousedown', e => { dragging = true; scrubFromMouse(e); });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    canvas.addEventListener('mousemove', e => { if (dragging) scrubFromMouse(e); });
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+
+    updateReadout(0);
+    draw();
+  </script>
+</body>
+</html>
